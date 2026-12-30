@@ -14,6 +14,8 @@ public static partial class CaiDatCsdl
         db.Database.ExecuteSqlRaw("""
             IF (SELECT is_read_committed_snapshot_on FROM sys.databases WHERE database_id = DB_ID()) = 0
                 EXEC('ALTER DATABASE CURRENT SET READ_COMMITTED_SNAPSHOT ON WITH ROLLBACK IMMEDIATE')
+            -- Bản Express mặc định đóng CSDL khi không còn ai nối vào, lần mở lại rất chậm.
+            IF (SELECT is_auto_close_on FROM sys.databases WHERE database_id = DB_ID()) = 1 ALTER DATABASE CURRENT SET AUTO_CLOSE OFF
             """);
         foreach (var khoi in Go().Split(DocTep("BaoVe.sql") + "\nGO\n" + DocTep("ThucHanh.sql")))
             if (!string.IsNullOrWhiteSpace(khoi)) db.Database.ExecuteSqlRaw(khoi.Replace("{", "{{").Replace("}", "}}"));

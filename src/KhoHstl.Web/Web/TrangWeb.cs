@@ -189,8 +189,13 @@ public sealed class TrangDs<T> : IReadOnlyCollection<T>
         _co = co;
         Paginator = new(tong, n);
         Number = !long.TryParse(string.IsNullOrWhiteSpace(so) ? "1" : so.Trim(), out var i) ? 1 : i < 1 || i > n ? n : (int)i;
-        ObjectList = [.. q.Skip((Number - 1) * co).Take(co)];
+        // Xếp thứ tự chỉ trên mã dòng rồi mới lấy đủ cột của một trang: nhanh hơn nhiều so với xếp cả nghìn dòng đủ cột.
+        var ids = tong == 0 ? [] : q.Select(x => EF.Property<long>(x!, "Id")).Skip((Number - 1) * co).Take(co).ToList();
+        ObjectList = ids.Count == 0 ? [] : [.. q.Where(x => ids.Contains(EF.Property<long>(x!, "Id"))).AsEnumerable().OrderBy(x => ids.IndexOf(MaDong(x)))];
     }
+
+    private static readonly System.Reflection.PropertyInfo Id = typeof(T).GetProperty("Id")!;
+    private static long MaDong(T x) => Convert.ToInt64(Id.GetValue(x));
 
     public bool HasNext => Number < Paginator.NumPages;
     public bool HasPrevious => Number > 1;

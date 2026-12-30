@@ -148,8 +148,11 @@ public static partial class TimKiem
 
     public static Expression<Func<HoSo, bool>> DieuKienChu(KhoDb db, List<TuKhoa> tu)
     {
-        var dong = db.VanBanHoSo.Where(DongDuTu(tu));
-        return Ghep.Tat(tu.Select(HoSoCoTu)).Hoac(h => dong.Any(v => v.HoSoId == h.Id));
+        // Dòng mục lục không chứa từ nào thì hồ sơ của nó đã tự khớp ở vế đầu, nên chỉ cần xét các dòng có ít nhất một từ; không có dòng nào
+        // như vậy thì bỏ hẳn vế mục lục cho nhẹ.
+        var dk = Ghep.Tat(tu.Select(HoSoCoTu));
+        var dong = db.VanBanHoSo.Where(Ghep.MotTrong(tu.Select(VanBanCoTu))).Where(DongDuTu(tu));
+        return dong.Any() ? dk.Hoac(h => dong.Any(v => v.HoSoId == h.Id)) : dk;
     }
 
     private static string? CumDayDu(List<TuKhoa> tu) => string.Join(' ', tu.Select(t => t.Chu)) is var c && c.Contains(' ') ? c : null;
