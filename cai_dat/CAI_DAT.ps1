@@ -144,10 +144,11 @@ Start-Service $dichVu
 
 # ---------- Sao lưu trước khi cập nhật ----------
 if (-not $CaiMoi) {
-    Buoc "Sao lưu trước khi cập nhật"
-    Chay $Exe @("sao-luu")
+    # Dừng trước rồi mới sao lưu: không có gì nhập vào giữa lúc sao lưu và lúc thay chương trình.
     Buoc "Dừng chương trình web"
     Dung-Web
+    Buoc "Sao lưu trước khi cập nhật"
+    try { Chay $Exe @("sao-luu") } catch { Start-WebAppPool $Ten; throw "Sao lưu không thành công nên chưa cập nhật gì, chương trình cũ đã chạy lại. $_" }
 }
 
 # ---------- Chép chương trình ----------

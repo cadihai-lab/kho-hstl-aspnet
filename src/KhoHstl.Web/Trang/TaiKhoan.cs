@@ -35,7 +35,7 @@ public sealed class TaiKhoan : TrangWeb
         {
             Db.Ghi(HD.DANG_XUAT, nd); // đang thực hành thì dòng này nằm trong kho thử, như bản cũ
             Db.VaoKho(null);
-            KhoThu.XoaKho(Db, nd.Id);
+            if (Db.ThucHanhPhien.Any(p => p.NguoiDungId == nd.Id)) KhoThu.XoaKho(Db, nd.Id);
         }
         Yc.Phien.DangXuat();
         return Chuyen("dang_nhap");

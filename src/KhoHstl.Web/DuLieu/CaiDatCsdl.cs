@@ -16,6 +16,9 @@ public static partial class CaiDatCsdl
                 EXEC('ALTER DATABASE CURRENT SET READ_COMMITTED_SNAPSHOT ON WITH ROLLBACK IMMEDIATE')
             -- Bản Express mặc định đóng CSDL khi không còn ai nối vào, lần mở lại rất chậm.
             IF (SELECT is_auto_close_on FROM sys.databases WHERE database_id = DB_ID()) = 1 ALTER DATABASE CURRENT SET AUTO_CLOSE OFF
+            -- Chủ CSDL là người đã cài thì khi tài khoản ấy bị xóa, hoặc CSDL phục hồi sang máy khác, các thủ tục chạy bằng quyền chủ (thực hành) hỏng.
+            DECLARE @chu nvarchar(300) = N'ALTER AUTHORIZATION ON DATABASE::' + QUOTENAME(DB_NAME()) + N' TO ' + QUOTENAME(SUSER_SNAME(0x01));
+            IF (SELECT owner_sid FROM sys.databases WHERE database_id = DB_ID()) <> 0x01 EXEC(@chu);
             """);
         foreach (var khoi in Go().Split(DocTep("BaoVe.sql") + "\nGO\n" + DocTep("ThucHanh.sql")))
             if (!string.IsNullOrWhiteSpace(khoi)) db.Database.ExecuteSqlRaw(khoi.Replace("{", "{{").Replace("}", "}}"));

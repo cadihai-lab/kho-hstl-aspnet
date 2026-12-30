@@ -3,11 +3,11 @@ param([string]$Goi, [string]$Lay)
 $ErrorActionPreference = "Stop"
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 if (-not $env:GITHUB_ACTIONS) { throw "Chỉ chạy trên GitHub Actions" }
-$Exe = "C:\KhoHSTL\ung_dung\KhoHstl.exe"; $L = "https://localhost"; $K = "$env:TEMP\thu.cookie"
+$Exe = "C:\KhoHSTL\ung_dung\KhoHstl.exe"; $L = "https://localhost"; $Banh = "$env:TEMP\thu.cookie"
 function Dat($dung, $viec) { if ($dung) { Write-Host "ĐẠT  $viec" -ForegroundColor Green } else { throw "KHÔNG ĐẠT: $viec" } }
 function Mo($duong, $them = @()) {
     $tep = "$env:TEMP\thu.html"
-    $ma = & curl.exe -sk -b $K -c $K -L -o $tep -w "%{http_code} %{url_effective}" "$L$duong" @them
+    $ma = & curl.exe -sk -b $Banh -c $Banh -L -o $tep -w "%{http_code} %{url_effective}" "$L$duong" @them
     $script:Than = [IO.File]::ReadAllText($tep, [Text.Encoding]::UTF8); return $ma
 }
 function Gui($duong, $o) {
@@ -27,6 +27,7 @@ Dat ($kq -like "*doi-mat-khau*") "Đăng nhập quantri / 1 thì phải đổi m
 $kq = Gui "/tai-khoan/doi-mat-khau/" @{ old_password = "1"; new_password1 = "Kho-Thu-Nghiem-2026"; new_password2 = "Kho-Thu-Nghiem-2026" }
 Dat ($kq -eq "200 $L/") "Đổi mật khẩu xong vào Tổng quan ($kq)"
 foreach ($d in "/ho-so/", "/kho/", "/kho/hop/", "/danh-muc/", "/nhat-ky/", "/tai-khoan/nguoi-dung/", "/huong-dan/") { $kq = Mo $d; Dat ($kq -like "200 $L$d*") "Mở $d ($kq)" }
+$kq = Mo "/tai-khoan/nguoi-dung/?q=quant"; Dat ($script:Than -match "/tai-khoan/nguoi-dung/\d+/") "Tìm người dùng theo một phần tên (quant)"
 Mo "/" | Out-Null
 $css = [regex]::Match($script:Than, 'href="(/static/css/app\.css[^"]*)"').Groups[1].Value
 Dat ((Mo $css) -like "200*") "Tệp giao diện $css"
@@ -85,7 +86,7 @@ Dat ($LASTEXITCODE -eq 0) "Cài mới kèm dữ liệu bản cũ"
 Remove-Item $goiCu
 Dat ((Hoi-Csdl "SELECT COUNT(*) FROM dbo.ho_so_hoso") -eq 200) "Đủ 200 hồ sơ"
 Dat (Test-Path "C:\KhoHSTL\du_lieu\tep\thu\Quyết định.pdf") "Tệp đính kèm sang đủ"
-Remove-Item $K
+Remove-Item $Banh
 $kq = Gui "/tai-khoan/dang-nhap/" @{ username = "nv002"; password = "1" }
 Dat ($kq -like "*doi-mat-khau*") "Tài khoản bản cũ đăng nhập bằng mật khẩu tạm 1, phải đổi ($kq)"
 $kq = Gui "/tai-khoan/doi-mat-khau/" @{ old_password = "1"; new_password1 = "Kho-Thu-Nghiem-2026"; new_password2 = "Kho-Thu-Nghiem-2026" }

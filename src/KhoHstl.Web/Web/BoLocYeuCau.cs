@@ -33,6 +33,8 @@ public sealed class BoLocYeuCau(KhoDb db, BoDungTrang bo, IAntiforgery chongGiaM
         http.Items[typeof(YeuCau)] = yc;
         if (yc.Phien.NguoiDungId is { } id && db.NguoiDung.Include(x => x.DonVi).FirstOrDefault(x => x.Id == id && x.IsActive) is { } nd) yc.DatNguoiDung(nd);
 
+        ActionExecutedContext? kq = null;
+        var hong = false;
         using (var gd = db.Database.BeginTransaction())
         {
             try
@@ -40,13 +42,14 @@ public sealed class BoLocYeuCau(KhoDb db, BoDungTrang bo, IAntiforgery chongGiaM
                 c.Result = await TruocKhiVao(yc, trang, pt, gui);
                 if (c.Result is null)
                 {
-                    var kq = await tiep();
+                    kq = await tiep();
                     if (kq.Exception is not null)
                     {
                         kq.ExceptionHandled = true;
                         gd.Rollback();
                         db.ChangeTracker.Clear();
                         kq.Result = TrangLoi(yc, kq.Exception);
+                        hong = kq.Result is ContentResult { StatusCode: 500 };
                     }
                     else
                     {
@@ -60,11 +63,13 @@ public sealed class BoLocYeuCau(KhoDb db, BoDungTrang bo, IAntiforgery chongGiaM
             catch (Exception e) when (!http.RequestAborted.IsCancellationRequested)
             {
                 db.ChangeTracker.Clear();
-                c.Result = TrangLoi(yc, e);
+                hong = true;
+                // Trang đã chạy xong thì chỉ kq.Result còn tác dụng: hỏng lúc ghi mà trả trang cũ là báo "Đã lưu" sai.
+                if (kq is null) c.Result = TrangLoi(yc, e); else kq.Result = TrangLoi(yc, e);
             }
         }
         db.VaoKho(null);
-        yc.Phien.Luu();
+        if (!hong) yc.Phien.Luu(); // lỗi thì bỏ cả thông báo "đã lưu" đang chờ hiện
     }
 
     private async Task<IActionResult?> TruocKhiVao(YeuCau yc, TrangAttribute trang, System.Reflection.MethodInfo pt, bool gui)
