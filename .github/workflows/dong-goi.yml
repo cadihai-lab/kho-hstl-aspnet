@@ -7,7 +7,7 @@ name: Đóng gói và cài thử
 
 on:
   push:
-    paths: ["cai_dat/**", ".gitattributes", ".github/workflows/dong-goi.yml"]
+    paths: ["cai_dat/**", "src/**", ".gitattributes", ".github/workflows/dong-goi.yml"]
   workflow_dispatch:
 
 permissions:
@@ -103,7 +103,7 @@ jobs:
         run: |
           Get-WinEvent -FilterHashtable @{ LogName = "Application"; StartTime = (Get-Date).AddMinutes(-40) } -MaxEvents 60 -ErrorAction SilentlyContinue | Where-Object { $_.ProviderName -match "IIS|\.NET|ASP|MSSQL|Application Error" } | Select-Object -First 15 TimeCreated, ProviderName, Message | Format-List
           Get-ChildItem "C:\Program Files\Microsoft SQL Server\*\Setup Bootstrap\Log\Summary.txt" -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_ | Select-Object -First 60 }
-          Get-Website | Format-Table; & icacls C:\KhoHSTL C:\KhoHSTL\ung_dung C:\KhoHSTL\du_lieu C:\KhoHSTL\sao_luu
+          Get-Website | Format-Table; "C:\KhoHSTL", "C:\KhoHSTL\ung_dung", "C:\KhoHSTL\du_lieu", "C:\KhoHSTL\sao_luu" | ForEach-Object { & icacls $_ }
           Get-Content -Encoding UTF8 C:\KhoHSTL\sao_luu\sao_luu.log -ErrorAction SilentlyContinue
 
       - name: Nén

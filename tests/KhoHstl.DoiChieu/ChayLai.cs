@@ -98,6 +98,8 @@ public sealed class ChayLai
         {
             b.WebHost.UseTestServer();
             b.Services.AddSingleton<IAntiforgery, ChoQua>();
+            // Dịch vụ dọn phiên chạy theo giờ thật, còn phiên thử mang giờ lúc ghi: để chạy thì phiên của lượt đầu có lúc bị xóa giữa chừng.
+            b.Services.Remove(b.Services.Single(s => s.ImplementationType == typeof(DonDep)));
             b.Logging.ClearProviders().AddProvider(Loi);
         });
         app.StartAsync().Wait();
