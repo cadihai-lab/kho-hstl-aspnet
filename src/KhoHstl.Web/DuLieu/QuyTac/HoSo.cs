@@ -52,6 +52,8 @@ public static partial class ThoiGianHoSo
 public partial class Phong
 {
     public override string ToString() => $"Phông {So} - {Ten}";
+    /// <summary>Số hồ sơ, tính khi mở danh sách.</summary>
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped] public int SoHoSo { get; set; }
     public int SoTiepTheo(KhoDb db, bool soQuanLy) =>
         (db.HoSo.Where(h => h.PhongId == Id).Max(h => soQuanLy ? h.SoQuanLy : h.HoSoSo) ?? 0) + 1;
 }
@@ -59,6 +61,8 @@ public partial class Phong
 public partial class DotNopLuu
 {
     public override string ToString() => $"Đợt nộp lưu số {Id} - {DonVi.Ten}";
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped] public int SoHoSo { get; set; }
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped] public bool XoaDuoc { get; set; }
     public bool SuaDuoc => TrangThai == CacTrangThai.NHAP;
     public IQueryable<HoSo> HoSoHieuLuc(KhoDb db) => db.HoSo.Where(h => h.DotNopLuuId == Id && h.TrangThai != HoSo.CacTrangThai.HUY_NHAP);
 }
@@ -66,6 +70,7 @@ public partial class DotNopLuu
 public partial class DotNhapKho
 {
     public override string ToString() => $"Đợt nhập kho số {Id}";
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped] public int SoHoSo { get; set; }
     public bool KiemNhiem => NguoiNhanId == NguoiBanGiaoId;
 }
 
@@ -86,6 +91,7 @@ public partial class HoSo : ICoKiemTra, ITinhTruocKhiLuu
     [System.ComponentModel.DataAnnotations.Schema.NotMapped] public ViTri? ViTriThuc => HopId is not null ? Hop!.ViTri : ViTri;
     public string MaNoiDat => HopId is not null ? Hop!.Ma : ViTriId is not null ? $"để rời {ViTri!.Ma}" : "";
     public string NoiDat => HopId is not null ? $"{Hop!.LoaiHienThi} số {Hop.Ma} · {Hop.ViTri.Ma}" : ViTriId is not null ? $"Để rời · {ViTri!.Ma}" : "";
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped] public bool DaKetThuc { get; set; }
     public string SoTapHienThi => TapSo is { } t && t != 0 ? $"Tập {t}/{GiaTri.Chu(TongSoTap)}" : "";
 
     public void GanThoiHanTuDanhMuc()

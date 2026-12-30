@@ -134,7 +134,7 @@ public static class BangExcel
         switch (v)
         {
             case null or "": break;
-            case string s: o.SetValue(s); break;
+            case string s: o.SetValue(s[0] == '\'' ? "'" + s : s); break;
             case bool b: o.SetValue(b); break;
             case DateOnly d: o.SetValue(d.ToDateTime(TimeOnly.MinValue)); o.Style.NumberFormat.Format = "dd/mm/yyyy"; break;
             case DateTime d: o.SetValue(d); break;

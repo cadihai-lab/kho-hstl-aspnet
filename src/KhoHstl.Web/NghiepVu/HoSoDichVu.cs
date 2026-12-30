@@ -54,7 +54,7 @@ public static partial class HoSoDichVu
         db.SaveChanges();
     });
 
-    public static void BoKhoiDotNopLuu(KhoDb db, long id, NguoiDung nd) => db.TronVen(() =>
+    public static void BoKhoiDotNopLuu(KhoDb db, long id, NguoiDung? nd) => db.TronVen(() =>
     {
         var h = KhoaHoSo(db, id);
         if (h.TrangThai != TT.NHAP || h.DotNopLuu is not { SuaDuoc: true } dot) throw new LoiNghiepVu("Chỉ bỏ được hồ sơ khỏi đợt chưa gửi.");
@@ -136,6 +136,13 @@ public static partial class HoSoDichVu
         db.SaveChanges();
         db.Ghi(HD.SUA, nd, doiTuong: DOT, doiTuongId: dot.Id, moTa: $"Lưu trữ trả lại đơn vị đợt nộp lưu {dot.Id}: {lyDo}");
     });
+
+    /// <summary>Gợi ý số quản lý và hồ sơ số tiếp theo, liên tục trong phông.</summary>
+    public static List<(int QuanLy, int HoSo)> GoiYSo(KhoDb db, Phong phong, int soLuong)
+    {
+        var (a, b) = (phong.SoTiepTheo(db, true), phong.SoTiepTheo(db, false));
+        return [.. Enumerable.Range(0, soLuong).Select(i => (a + i, b + i))];
+    }
 
     /// <summary>
     /// danhSo: số quản lý và hồ sơ số do cán bộ lưu trữ xác nhận (gợi ý, sửa được). kyHieu: ký hiệu thông tin (mã hồ sơ) cán bộ lưu trữ ghi
@@ -368,6 +375,39 @@ public static partial class HoSoDichVu
             sau: new Tui { ["so_ho_so"] = ds.Count, ["tep"] = tenTep, ["ids"] = ds.Take(500).Select(h => h.Id).ToList() });
         return ds.Count;
     });
+
+    /// <summary>Tệp mẫu danh sách hồ sơ (M04) để nhập vào đợt nộp lưu.</summary>
+    public static byte[] TepMauDot() => BangExcel.TaoMau("Ho so",
+        ["Mã loại", "Tiêu đề", "Thời gian bắt đầu", "Thời gian kết thúc", "Số tờ", "Hình thức", "Tập số", "Tổng số tập", "Ghi chú"],
+        [["1203", BangExcel.DAU_VI_DU + " Chứng từ kế toán ngày 02/01/2024", "02/01/2024", "02/01/2024", 150, "Giấy", "", "", ""],
+         ["1203", BangExcel.DAU_VI_DU + " Chứng từ kế toán ngày 03/01/2024", "03/01/2024", "03/01/2024", 320, "Giấy", 1, 2, "Tập 1/2"]],
+        [("Mã loại", "Có", "Số, ký hiệu loại hồ sơ trong danh mục ĐANG HIỆU LỰC (trang Danh mục). Thời hạn bảo quản lấy theo danh mục, không ghi trong tệp."),
+         ("Tiêu đề", "Có", "Tiêu đề hồ sơ/đơn vị bảo quản."),
+         ("Thời gian bắt đầu / kết thúc", "Có", "dd/mm/yyyy (hoặc mm/yyyy, yyyy)."),
+         ("Số tờ", "Có", "Số nguyên dương (số tờ, số trang)."),
+         ("Hình thức", "Không", "Giấy hoặc Điện tử. Để trống = Giấy."),
+         ("Tập số / Tổng số tập", "Không", "Hồ sơ nhiều tập: tập số mấy trên tổng số tập."),
+         ("Ghi chú", "Không", "")],
+        doRong: [10, 55, 16, 16, 8, 10, 8, 10, 24], cotChu: [0, 2, 3], ghiChuCuoi: "Không ghi mã hồ sơ (ký hiệu thông tin): cán bộ lưu trữ ghi khi tiếp nhận.");
+
+    /// <summary>Tệp mẫu sổ quản lý hồ sơ cũ: đúng các tiêu đề cột mà chức năng Nhập sổ cũ nhận ra.</summary>
+    public static byte[] TepMauSoCu() => BangExcel.TaoMau("So cu",
+        ["STT", "Ngày tháng nhập", "Tài liệu của đơn vị", "Hộp/cặp số", "Hồ sơ số/đơn vị bảo quản", "Tiêu đề hồ sơ/đơn vị bảo quản", "Thời gian", "Thời hạn bảo quản", "Ngày công việc kết thúc",
+         "Số tờ", "Giá số", "Ghi chú"],
+        [[1, "15/03/2016", "Phòng Kế toán và ngân quỹ", "12", "3", BangExcel.DAU_VI_DU + " Chứng từ kế toán tháng 01/2015", "01/01/2015 - 31/01/2015", "20 năm", "31/01/2015", 210, "VH-D01-K01-T01", ""],
+         [2, "15/03/2016", "Phòng Tổng hợp", "13", "1", BangExcel.DAU_VI_DU + " Hồ sơ hội nghị ví dụ năm 2015", "2015", "Vĩnh viễn", "", 45, "", ""]],
+        [("STT", "Không", "Số thứ tự trong sổ."),
+         ("Ngày tháng nhập", "Không", "Ngày hồ sơ nhập kho (dd/mm/yyyy)."),
+         ("Tài liệu của đơn vị", "Nên có", "Tên đơn vị như ghi trong sổ; bước xem trước sẽ chọn đơn vị trong hệ thống cho từng tên."),
+         ("Hộp/cặp số, Hồ sơ số, Giá số", "Không", "Giữ nguyên văn để đối chiếu (không dùng làm số trong phông)."),
+         ("Tiêu đề hồ sơ/đơn vị bảo quản", "Có", "Dòng không có tiêu đề bị bỏ qua."),
+         ("Thời gian", "Nên có", "'dd/mm/yyyy - dd/mm/yyyy', 'mm/yyyy' hoặc năm. Sổ thật có thể dùng tên cột 'Ngày tháng BĐ - KT'."),
+         ("Thời hạn bảo quản", "Nên có", "'Vĩnh viễn' hoặc 'N năm'. Trống hoặc không đọc được thì hồ sơ gắn 'cần rà soát' (hệ thống không tự đoán)."),
+         ("Ngày công việc kết thúc", "Không", "Nếu có thì dùng làm năm kết thúc để tính thời hạn."),
+         ("Số tờ", "Nên có", "Số nguyên."),
+         ("Ghi chú", "Không", "")],
+        doRong: [6, 14, 26, 10, 12, 50, 26, 14, 14, 8, 16, 20], cotChu: [1, 3, 4, 6, 8],
+        ghiChuCuoi: "Mỗi trang tính là một sổ hoặc một phần sổ; có thể có nhiều trang tính. Hồ sơ nhập vào trạng thái 'Đã nộp lưu, chưa vào kho'.");
 
     // ---------------- Sổ quản lý hồ sơ cũ ----------------
 

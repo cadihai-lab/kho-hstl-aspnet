@@ -35,6 +35,8 @@ public static class GiaTri
             case null: thay = false; return null;
             case NhatKyHeThong nk when ten is "du_lieu_truoc" or "du_lieu_sau":
                 return ChuanHoaJson.Doc(ten == "du_lieu_sau" ? nk.DuLieuSau : nk.DuLieuTruoc);
+            case string s when ten == "splitlines": return s.Length == 0 ? [] : s.TrimEnd('\n').Split('\n');
+            case Bieu b when b.Tim(ten) is { } o1: return o1;
             case IDictionary<string, object?> d:
                 if (d.TryGetValue(ten, out var v)) return v is Delegate f ? f.DynamicInvoke() : v;
                 if (ten == "items") return d.Select(x => (object?)(x.Key, x.Value)).ToList();
@@ -198,6 +200,7 @@ public static class GiaTri
         null => [],
         string s => s.EnumerateRunes().Select(r => (object?)r.ToString()),
         IDictionary<string, object?> d => d.Keys,
+        OChon o => o.CacO(),
         IEnumerable e => e.Cast<object?>(),
         ITuple t => Enumerable.Range(0, t.Length).Select(i => t[i]),
         _ => throw new InvalidOperationException($"Không duyệt qua được giá trị kiểu {v.GetType().Name}"),

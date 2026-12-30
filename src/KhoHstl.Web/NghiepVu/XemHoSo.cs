@@ -103,3 +103,9 @@ public static class XemDot
     public static IQueryable<DotXetHuy> XetHuyTrongPhamVi(this KhoDb db, NguoiDung nd) =>
         db.PhamViHopNhat(nd, "xet_huy.lap", "xet_huy.thuc_hien", "xet_huy.xem") is { } pv ? db.DotXetHuy.Where(d => d.ChiNhanhId != null && pv.Contains(d.ChiNhanhId.Value)) : db.DotXetHuy;
 }
+
+public static class HoSoDangLap
+{
+    /// <summary>Hồ sơ phòng đang lập, chưa vào đợt nộp lưu nào.</summary>
+    public static IQueryable<HoSo> DangLap(this IQueryable<HoSo> q) => q.Where(h => h.TrangThai == HoSo.CacTrangThai.NHAP && h.DotNopLuuId == null);
+}

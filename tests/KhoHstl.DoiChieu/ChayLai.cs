@@ -179,7 +179,7 @@ public sealed class ChayLai
         if (ctx.Response.StatusCode != maCu) khac.Add($"  mã trả về: cũ {maCu}, mới {ctx.Response.StatusCode}");
         var den = ctx.Response.Headers.Location.ToString();
         var denCu = y.GetProperty("den").GetString()!;
-        if (den != denCu) khac.Add($"  chuyển đến: cũ {denCu}, mới {den}");
+        if (BoMa(den) != BoMa(denCu)) khac.Add($"  chuyển đến: cũ {denCu}, mới {den}");
         var kemCu = y.GetProperty("kem").GetString()!;
         var kem = ctx.Response.Headers.ContentDisposition.ToString();
         if (TenTep(kemCu) != TenTep(kem)) khac.Add($"  tên tệp: cũ {kemCu}, mới {kem}");
@@ -349,7 +349,7 @@ public sealed class ChayLai
     }
 
     private string Khoa(string t, Dictionary<string, object?> d) =>
-        _bang[t].Count <= 3 ? string.Join('/', d.Where(x => x.Key != "id").Select(x => x.Value)) : d["id"]?.ToString() ?? "";
+        _bang[t].Count <= 3 ? string.Join('/', d.Where(x => x.Key != "id").Select(x => x.Value)) : (d.TryGetValue("id", out var id) ? id : d.Values.First())?.ToString() ?? "";
 
     private Dictionary<string, Dictionary<string, object?>> DongMoi(string t)
     {
@@ -373,7 +373,7 @@ public sealed class ChayLai
             foreach (var c in cu[k].Keys)
             {
                 if (BoCot.Contains(c)) continue;
-                if (cu[k][c] is Guid && moi[k][c] is Guid && c == "ma_xac_minh") continue; // mã ngẫu nhiên
+                if (cu[k][c] is Guid && moi[k][c] is Guid && c == "ma_xac_minh" || c == "ma_sua_bam" && moi[k][c] is string { Length: 64 }) continue; // mã ngẫu nhiên
                 var (x, y) = (cu[k][c], moi[k][c]);
                 if (Equals(x, y) || x is DateTime dx && y is DateTime dy && Math.Abs((dx - dy).TotalSeconds) < 5) continue;
                 if (x is string sx && y is string sy && BoGio(sx) == BoGio(sy)) continue;
@@ -381,6 +381,7 @@ public sealed class ChayLai
             }
     }
 
+    private static string BoMa(string s) => Regex.Replace(s, "/lap-ho-so/[A-Za-z0-9_-]{32}/", "/lap-ho-so/MA/");
     private static string BoGio(string s) => Regex.Replace(s, @"\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(\.\d+)?(\+00:00|\+07:00|Z)?", "GIO");
     private static string Ngan(object? v) => v is null ? "null" : v.ToString() is { Length: > 300 } s ? s[..300] + "…" : v.ToString()!;
     private static string Gon(Dictionary<string, object?> d) => Ngan(string.Join(", ", d.Where(x => x.Value is not (null or "") && !BoCot.Contains(x.Key)).Select(x => $"{x.Key}={x.Value}")));
