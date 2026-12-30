@@ -66,4 +66,30 @@ Dat ((Mo "/ho-so/") -like "200 $L/ho-so/*") "Đăng nhập lại được sau ph
 & "$Lay\ung_dung\KhoHstl.exe" xuat-du-lieu-cu --nguon "Host=127.0.0.1;Port=1;Username=a;Password=b" --ra "$env:TEMP\x.zip" 2>&1 | Out-Host
 Dat ($LASTEXITCODE -eq 1) "Chương trình lấy dữ liệu cũ chạy được không cần cài .NET (báo lỗi kết nối gọn gàng)"
 & $Exe kiem-tra-nhat-ky; Dat ($LASTEXITCODE -eq 0) "Nhật ký toàn vẹn"
+# Chuyển nhà trọn vẹn: máy cũ (PostgreSQL có sẵn trên máy GitHub, dữ liệu bịa) -> LAY_DU_LIEU_CU -> CÀI MỚI kèm tệp dữ liệu.
+$pg = $env:PGBIN; $env:PGUSER = "postgres"; $env:PGPASSWORD = "root"
+Get-Service "postgresql*" | Set-Service -StartupType Manual -PassThru | Start-Service
+for ($i = 0; $i -lt 30; $i++) { & "$pg\pg_isready.exe" -h 127.0.0.1 -q; if ($LASTEXITCODE -eq 0) { break }; Start-Sleep 1 }
+& "$pg\createdb.exe" -h 127.0.0.1 -T template0 -E UTF8 ban_cu; Dat ($LASTEXITCODE -eq 0) "Dựng máy cũ giả"
+& "$pg\psql.exe" -h 127.0.0.1 -q -v ON_ERROR_STOP=1 -d ban_cu -f "$PSScriptRoot\ban_cu_gia.sql" | Out-Null; Dat ($LASTEXITCODE -eq 0) "Nạp dữ liệu bịa vào máy cũ giả"
+$cu = "$env:TEMP\ban cu"; New-Item -ItemType Directory -Force "$cu\media\thu" | Out-Null
+[IO.File]::WriteAllText("$cu\media\thu\Quyết định.pdf", "tep bia")
+[IO.File]::WriteAllLines("$cu\.env", [string[]]@("DB_NAME=ban_cu", "DB_USER=postgres", "DB_PASSWORD=root", "DB_HOST=127.0.0.1", "DB_PORT=5432", "MEDIA_ROOT=$cu\media"))
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$Lay\LAY_DU_LIEU_CU.ps1" -DuAn $cu -KhongHoi | Out-Host
+Dat ($LASTEXITCODE -eq 0) "Lấy dữ liệu từ máy cũ"
+$goiCu = @(Get-ChildItem $Lay -Filter "du_lieu_cu*.zip")[0].FullName
+Import-Module WebAdministration
+Stop-Website KhoHSTL; Remove-Item C:\KhoHSTL\ung_dung\cau_hinh.json
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$Goi\CAI_DAT.ps1" -DuLieu $goiCu -KhongHoi | Out-Host
+Dat ($LASTEXITCODE -eq 0) "Cài mới kèm dữ liệu bản cũ"
+Remove-Item $goiCu
+Dat ((Hoi-Csdl "SELECT COUNT(*) FROM dbo.ho_so_hoso") -eq 200) "Đủ 200 hồ sơ"
+Dat (Test-Path "C:\KhoHSTL\du_lieu\tep\thu\Quyết định.pdf") "Tệp đính kèm sang đủ"
+Remove-Item $K
+$kq = Gui "/tai-khoan/dang-nhap/" @{ username = "nv002"; password = "1" }
+Dat ($kq -like "*doi-mat-khau*") "Tài khoản bản cũ đăng nhập bằng mật khẩu tạm 1, phải đổi ($kq)"
+$kq = Gui "/tai-khoan/doi-mat-khau/" @{ old_password = "1"; new_password1 = "Kho-Thu-Nghiem-2026"; new_password2 = "Kho-Thu-Nghiem-2026" }
+$kq = Mo "/ho-so/?q=chung+tu"
+Dat ($kq -like "200*" -and $script:Than -match "Chứng từ kế toán ngày") "Tìm không dấu ra hồ sơ của bản cũ ($kq)"
+& $Exe kiem-tra-nhat-ky; Dat ($LASTEXITCODE -eq 0) "Nhật ký của bản cũ vẫn toàn vẹn sau khi chuyển"
 exit 0

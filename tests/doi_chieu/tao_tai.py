@@ -1,8 +1,10 @@
 """Sinh dữ liệu GIẢ cỡ lớn trong bản cũ (PostgreSQL) để thử lệnh chuyen-du-lieu và đo tải bản mới.
 
 Chạy trong thư mục bản cũ, CSDL mới tinh đã migrate:  DB_NAME=kho_tai python manage.py shell < tao_tai.py
+Biến SO_HO_SO đổi số hồ sơ. Tệp cai_dat/thu/ban_cu_gia.sql làm bằng SO_HO_SO=200 rồi pg_dump --no-owner --no-acl.
 Mọi tên, số đều bịa; không lấy từ dữ liệu của chi nhánh.
 """
+import os
 import random
 from datetime import date
 
@@ -35,7 +37,7 @@ for k in ("KA", "KB"):
 hop = [Hop.objects.create(ma=f"H-{i:04}", loai="HOP", don_vi=phong[i % 6], vi_tri=random.choice(ngan), nguoi_tao=nguoi[0]) for i in range(1, 501)]
 VIEC = ["Hồ sơ cho vay", "Chứng từ kế toán ngày", "Hồ sơ mở tài khoản", "Báo cáo quyết toán", "Hợp đồng thuê nhà", "Hồ sơ tuyển dụng", "Kế hoạch kinh doanh", "Hồ sơ xây dựng cơ bản"]
 HO, DEM, TEN = ["Nguyễn", "Trần", "Lê", "Phạm", "Đặng", "Đỗ"], ["Văn", "Thị", "Đức", "Ngọc"], ["Giả", "Thử", "Mẫu", "Bịa", "Ướm", "Ví Dụ"]
-for i in range(1, 12001):
+for i in range(1, int(os.environ.get("SO_HO_SO", "12000")) + 1):
     dv, nam, h = phong[i % 6], random.randint(2006, 2025), random.choice(hop)
     han = random.choice([("SO_NAM", 5, "5 năm"), ("SO_NAM", 20, "20 năm"), ("VINH_VIEN", None, "Vĩnh viễn")])
     hs = HoSo(don_vi=dv, ma=f"{dv.ma}-{nam}-{i:05}", tieu_de=f"{random.choice(VIEC)} {random.choice(HO)} {random.choice(DEM)} {random.choice(TEN)} số {i} \"năm {nam}\"",
