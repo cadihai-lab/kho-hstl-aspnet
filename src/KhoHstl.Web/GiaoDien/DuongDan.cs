@@ -29,7 +29,7 @@ public static partial class DuongDan
     {
         "int" => $"{{{m.Groups[2].Value}:long}}",
         "uuid" => $"{{{m.Groups[2].Value}:guid}}",
-        "slug" => $"{{{m.Groups[2].Value}:regex(^[-a-zA-Z0-9_]+$)}}",
+        "slug" => $"{{{m.Groups[2].Value}:regex(^[[-a-zA-Z0-9_]]+$)}}",
         _ => $"{{{m.Groups[2].Value}}}",
     });
 

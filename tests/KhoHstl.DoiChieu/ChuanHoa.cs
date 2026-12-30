@@ -23,8 +23,14 @@ public static partial class ChuanHoa
             t = Trang().Replace(System.Net.WebUtility.HtmlDecode(t), " ").Trim();
             // Nhật ký in dữ liệu trước/sau; bản cũ xếp trường theo độ dài tên, bản mới theo chữ cái.
             if (t.StartsWith("Trước: ")) t = "Trước: " + string.Join('|', Regex.Split(t, @", |[{}]|Sau: ").Order(StringComparer.Ordinal));
+            // Dữ liệu JSON trong trang: chỉ so nội dung, không so thứ tự khóa.
+            if (t.StartsWith('{') && ra.Count > 0 && ra[^1].Contains("application/json"))
+                try { ra.AddRange(Regex.Split(NenTang.ChuanHoaJson.Ghi(NenTang.ChuanHoaJson.Doc(t)), "(?<=,)")); return; }
+                catch (System.Text.Json.JsonException) { }
             if (t.Length > 0) ra.Add(t);
         }
+        // Hình mã QR: cùng nội dung nhưng hai thư viện có thể chọn mẫu che khác nhau; nội dung mã kiểm tra riêng bằng bộ đọc QR.
+        s = Regex.Replace(s, @"(<path[^>]*class=""qrline""[^>]* d="")[^""]*", "$1X");
         foreach (Match m in The().Matches(s))
         {
             Chu(s[vt..m.Index]);

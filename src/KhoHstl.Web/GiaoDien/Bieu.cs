@@ -234,7 +234,8 @@ public class BieuMoHinh<T> : Bieu where T : class, IThucThe
         };
         o.CoMacDinh = t.MacDinh;
         Them(ten, o);
-        KhoiTao[ten] = t.Kieu is "ForeignKey" or "OneToOneField" ? typeof(T).GetProperty(pi.Name + "Id")!.GetValue(DoiTuong) is { } id && !id.Equals(0L) ? id : null : pi.GetValue(DoiTuong);
+        KhoiTao[ten] = t.Kieu is "ForeignKey" or "OneToOneField" ? typeof(T).GetProperty(pi.Name + "Id")!.GetValue(DoiTuong) is { } id && !id.Equals(0L) ? id : null
+            : pi.GetValue(DoiTuong) is { } v && !(LaMoi && v is DateOnly or DateTime or TimeOnly && v.Equals(Activator.CreateInstance(v.GetType()))) ? v : null;
     }
 
     private OChon TaoOBang(Type loai, TruongDuLieu.Truong t, bool batBuoc) =>

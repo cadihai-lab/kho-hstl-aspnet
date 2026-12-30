@@ -23,5 +23,5 @@ public static class ThamSo
         string.Join('&', ds.Select(x => MaHoa(x.Ten) + "=" + MaHoa(GiaTri.Chu(x.GiaTri))));
 
     /// <summary>Mã hóa kiểu biểu mẫu: khoảng trắng thành dấu cộng.</summary>
-    public static string MaHoa(string s) => BoLocMau.MaHoa(s, "").Replace("%20", "+");
+    public static string MaHoa(string s) => BoLocMau.MaHoa(s, "").Replace("%20", "+").Replace("/", "%2F");
 }

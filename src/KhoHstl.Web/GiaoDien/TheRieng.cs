@@ -87,5 +87,12 @@ public static partial class TheRieng
     }
 
     /// <summary>Nút Xóa: hiện với bản nháp (người có quyền lập) hoặc với quản trị được xóa tất cả. Không được phép thì để trống.</summary>
-    private static object? NutXoa(NguCanhMau c, object?[] ts) => "";
+    private static object? NutXoa(NguCanhMau c, object?[] ts)
+    {
+        var yc = (YeuCau)c.BoNho["yeu_cau"]!;
+        if (ts[0] is not IThucThe o || XoaDuLieu.MaLoai(o) is not { } ma || XoaDuLieu.DaXoa(o) || !XoaDuLieu.DuocXoa(yc.Db, yc.NguoiDung, XoaDuLieu.LOAI[ma], o)) return "";
+        var (ve, lop) = (ts.Length > 1 ? GiaTri.Chu(ts[1]) : "", ts.Length > 2 ? GiaTri.Chu(ts[2]) : "");
+        var duoi = ThamSo.Noi(new (string, object?)[] { ("id", XoaDuLieu.Id(o)), ("ve", ve) }.Where(x => x.Item2 is not ""));
+        return new AnToan($"<a class=\"btn btn-sm btn-outline-danger {GiaTri.Thoat(lop)}\" href=\"{DuongDan.Tao("xoa_xac_nhan", ma)}?{GiaTri.Thoat(duoi)}\">Xóa</a>");
+    }
 }

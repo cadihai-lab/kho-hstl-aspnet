@@ -148,7 +148,7 @@ public sealed class ChayLai
         Gio.DongHo = () => luc + (DateTime.UtcNow - dau);
         ChoQua.Kiem = y.GetProperty("chong_gia_mao").GetBoolean();
 
-        var ma = DatPhien(y.GetProperty("phien"), luc);
+        var ma = DatPhien(y.GetProperty("phien"), luc, y.TryGetProperty("cookie", out var ck) && ck.TryGetProperty("messages", out var tb) ? tb.GetString() : null);
         var truoc = MaKiem();
         var duong = y.GetProperty("duong_dan").GetString()!;
         trang = GiaoDien.DuongDan.TimTen(duong);
@@ -183,7 +183,7 @@ public sealed class ChayLai
         var kemCu = y.GetProperty("kem").GetString()!;
         var kem = ctx.Response.Headers.ContentDisposition.ToString();
         if (TenTep(kemCu) != TenTep(kem)) khac.Add($"  tên tệp: cũ {kemCu}, mới {kem}");
-        khac.AddRange(SoNoiDung(Kho(y.GetProperty("tra").GetString()!), tra, y.GetProperty("loai").GetString()!, ctx.Response.ContentType ?? "", maCu));
+        khac.AddRange(SoNoiDung(Kho(y.GetProperty("tra").GetString()!), tra, y.GetProperty("loai").GetString()!, ctx.Response.ContentType ?? "", maCu, trang is not null && KhongXep.Contains(trang)));
         if (!khac.Any(k => k.StartsWith("  mã trả về"))) khac.AddRange(SoDuLieu(y.GetProperty("truoc"), y.GetProperty("sau"), truoc));
         khac.AddRange(SoThongBao(y, ctx));
         if (_xem is not null) { File.WriteAllBytes("/tmp/cu.html", Kho(y.GetProperty("tra").GetString()!)); File.WriteAllBytes("/tmp/moi.html", tra); }
@@ -200,11 +200,19 @@ public sealed class ChayLai
         return kieu + "|" + (m.Success ? Uri.UnescapeDataString(m.Groups[1].Value) : Regex.Match(s, "filename=\"?([^\";]*)").Groups[1].Value);
     }
 
-    private static List<string> SoNoiDung(byte[] cu, byte[] moi, string loaiCu, string loaiMoi, int ma)
+    /// <summary>Trang mà bản cũ không quy định thứ tự dòng (câu truy vấn có đếm làm mất thứ tự mặc định): chỉ so nội dung các dòng.</summary>
+    private static readonly HashSet<string> KhongXep = ["danh_muc_ds"];
+
+    private static List<string> SoNoiDung(byte[] cu, byte[] moi, string loaiCu, string loaiMoi, int ma, bool khongXep)
     {
         if (ma is 302 or 404 or 500 or 400 && loaiCu.StartsWith("text/html") && ma != 400) return [];
         if (loaiCu.Split(';')[0] != loaiMoi.Split(';')[0]) return [$"  loại nội dung: cũ {loaiCu}, mới {loaiMoi}"];
-        if (loaiCu.StartsWith("text/html")) return ChuanHoa.Khac(ChuanHoa.Html(Encoding.UTF8.GetString(cu)), ChuanHoa.Html(Encoding.UTF8.GetString(moi)));
+        if (loaiCu.StartsWith("text/html"))
+        {
+            var (a, b) = (ChuanHoa.Html(Encoding.UTF8.GetString(cu)), ChuanHoa.Html(Encoding.UTF8.GetString(moi)));
+            if (khongXep) { a.Sort(StringComparer.Ordinal); b.Sort(StringComparer.Ordinal); }
+            return ChuanHoa.Khac(a, b);
+        }
         if (loaiCu.StartsWith("application/json"))
         {
             var (a, b) = (ChuanHoaJson.Ghi(ChuanHoaJson.Doc(Encoding.UTF8.GetString(cu))), ChuanHoaJson.Ghi(ChuanHoaJson.Doc(Encoding.UTF8.GetString(moi))));
@@ -220,6 +228,8 @@ public sealed class ChayLai
     {
         if (ctx.Response.StatusCode is not (301 or 302)) return [];
         var cu = y.GetProperty("thong_bao").EnumerateArray().Select(x => x[0].GetString() + ": " + x[1].GetString()).ToList();
+        // Bản cũ ghi riêng thông báo mới; thông báo còn chờ từ lần trước nằm trong cookie.
+        if (_cho is not null) cu.InsertRange(0, JsonSerializer.Deserialize<List<string[]>>(_cho)!.Select(x => x[0] + ": " + x[1]));
         var moi = new List<string>();
         using (var c = new SqlCommand("SELECT du_lieu FROM phien_dang_nhap", _sql))
         using (var r = c.ExecuteReader())
@@ -363,6 +373,7 @@ public sealed class ChayLai
             foreach (var c in cu[k].Keys)
             {
                 if (BoCot.Contains(c)) continue;
+                if (cu[k][c] is Guid && moi[k][c] is Guid && c == "ma_xac_minh") continue; // mã ngẫu nhiên
                 var (x, y) = (cu[k][c], moi[k][c]);
                 if (Equals(x, y) || x is DateTime dx && y is DateTime dy && Math.Abs((dx - dy).TotalSeconds) < 5) continue;
                 if (x is string sx && y is string sy && BoGio(sx) == BoGio(sy)) continue;
@@ -376,10 +387,37 @@ public sealed class ChayLai
 
     // ---------------- Phiên và tệp ----------------
 
-    private string? DatPhien(JsonElement p, DateTime luc)
+    /// <summary>Thông báo đang chờ của bản cũ, lưu trong cookie có ký: "&lt;base64&gt;:giờ:dấu ký", có dấu chấm đầu khi đã nén.</summary>
+    private static string? GiaiThongBao(string? c)
+    {
+        if (string.IsNullOrEmpty(c)) return null;
+        if (c.StartsWith('"')) c = Regex.Unescape(c.Trim('"'));
+        c = c.Split(':')[0];
+        var nen = c.StartsWith('.');
+        if (nen) c = c[1..];
+        if (c.StartsWith('[')) return c;
+        var b = Convert.FromBase64String(c.Replace('-', '+').Replace('_', '/').PadRight((c.Length + 3) / 4 * 4, '='));
+        if (!nen) return Encoding.UTF8.GetString(b);
+        using var z = new System.IO.Compression.ZLibStream(new MemoryStream(b), System.IO.Compression.CompressionMode.Decompress);
+        using var r = new StreamReader(z);
+        return r.ReadToEnd();
+    }
+
+    private static string DoiThongBao(string json)
+    {
+        // [["__json_message", 0, 25, "chữ", ""], ...]
+        using var m = JsonDocument.Parse(json);
+        return JsonSerializer.Serialize(m.RootElement.EnumerateArray().Where(e => e.ValueKind == JsonValueKind.Array).Select(e => new[] { e[2].GetInt32() switch { 40 => "error", 30 => "warning", 20 => "info", _ => "success" }, e[3].GetString()! }));
+    }
+
+    private string? _cho;
+
+    private string? DatPhien(JsonElement p, DateTime luc, string? cookieThongBao)
     {
         Lam("DELETE FROM phien_dang_nhap");
-        if (p.EnumerateObject().All(x => x.Name.StartsWith("_") && x.Name != "_auth_user_id")) return null;
+        var cho = GiaiThongBao(cookieThongBao);
+        _cho = cho is null ? null : DoiThongBao(cho);
+        if (cho is null && p.EnumerateObject().All(x => x.Name.StartsWith("_") && x.Name != "_auth_user_id")) return null;
         var ma = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(BitConverter.GetBytes(luc.Ticks)));
         var dl = new Dictionary<string, string>();
         foreach (var x in p.EnumerateObject())
@@ -387,12 +425,11 @@ public sealed class ChayLai
             if (x.Name.StartsWith("_auth")) continue;
             if (x.Name == "_messages")
             {
-                // [["__json_message", 0, 25, "chữ", ""], ...]
-                using var m = JsonDocument.Parse(x.Value.GetString()!);
-                dl["thong_bao"] = JsonSerializer.Serialize(m.RootElement.EnumerateArray().Select(e => new[] { e[2].GetInt32() switch { 40 => "error", 30 => "warning", 20 => "info", _ => "success" }, e[3].GetString()! }));
+                dl["thong_bao"] = DoiThongBao(x.Value.GetString()!);
             }
             else dl[x.Name] = x.Value.GetRawText();
         }
+        if (cho is not null) dl["thong_bao"] = DoiThongBao(cho);
         using var c = new SqlCommand("INSERT INTO phien_dang_nhap (ma_bam, nguoi_dung_id, het_han, du_lieu) VALUES (@m, @n, @h, @d)", _sql);
         c.Parameters.AddWithValue("@m", Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(Encoding.ASCII.GetBytes(ma))));
         c.Parameters.AddWithValue("@n", p.TryGetProperty("_auth_user_id", out var u) ? long.Parse(u.ToString()) : DBNull.Value);

@@ -29,6 +29,8 @@ public partial class ViTri : ICoKiemTra
     /// <summary>Tên trong danh sách con: bỏ phần " - K01 - D01" thừa, không kèm mã.</summary>
     public string TenNgan => Ten.Split(" - ")[0].Trim() is { Length: > 0 } t ? t : Ten;
     public string DuongDan => string.Join(" › ", DsToTien().AsEnumerable().Reverse().Append(this).Select(v => v.Ten));
+    /// <summary>Đã vẽ sơ đồ mặt bằng (chỉ ở cấp kho).</summary>
+    public bool CoSoDo => SoDo is not (null or "" or "{}" or "null");
     public int SoHop(KhoDb db) { var ids = DsIdCaNhanh(db); return db.Hop.Count(h => h.ConSuDung && ids.Contains(h.ViTriId)); }
     [System.ComponentModel.DataAnnotations.Schema.NotMapped] public ViTri KhoGoc => Kho ?? this;
 
@@ -78,6 +80,9 @@ public partial class Hop : ICoKiemTra
 
 public partial class SoRaVaoKho : ICoKiemTra
 {
+    /// <summary>Mã QR mở trang đối chiếu, chỉ gán khi in sổ.</summary>
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped] public AnToan? Qr { get; set; }
+
     public void KiemTra(KhoDb db)
     {
         if (KhoId != 0 && db.ViTri.Find(KhoId)?.Loai != ViTri.CacLoai.KHO) throw new LoiNghiepVu("Chọn kho.") { TheoO = { ["kho"] = "Chọn kho." } };
@@ -87,6 +92,8 @@ public partial class SoRaVaoKho : ICoKiemTra
 
 public partial class SoBanGiaoChiaKhoa : ICoKiemTra
 {
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped] public AnToan? Qr { get; set; }
+
     public void KiemTra(KhoDb db)
     {
         static LoiNghiepVu Loi(string o, string s) => new(s) { TheoO = { [o] = s } };

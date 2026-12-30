@@ -28,7 +28,11 @@ public static class NhatKyTuDong
 
     public sealed record Viec(EntityEntry Dong, string Ten, bool Moi, Dictionary<string, object?>? Truoc, Dictionary<string, object?>? Sau);
 
-    public static string? TenTheoDoi(Type t) => TheoDoi.GetValueOrDefault(t);
+    /// <summary>Tên bảng ghi trong nhật ký, kể cả bảng không tự theo dõi.</summary>
+    public static string TenBang(Type t) => TheoDoi.GetValueOrDefault(t) ?? (t.Name switch
+    {
+        nameof(NhomHoSo) => "danh_muc.", nameof(VanBanHoSo) or nameof(ChungTuKetThuc) or nameof(DeXuatXoa) => "ho_so.", nameof(DongBienBan) => "khai_thac.", _ => "kho.",
+    }) + t.Name;
 
     public static List<Viec> Chup(KhoDb db, List<EntityEntry> ds)
     {
