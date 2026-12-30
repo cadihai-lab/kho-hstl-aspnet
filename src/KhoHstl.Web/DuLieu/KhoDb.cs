@@ -13,6 +13,7 @@ public partial class KhoDb(DbContextOptions<KhoDb> o, NguCanh? nguCanh = null) :
 {
     /// <summary>Người đang thao tác, để nhật ký tự ghi nhận. Trống khi chạy bằng lệnh.</summary>
     public NguCanh NguCanh { get; } = nguCanh ?? new NguCanh();
+    public NenTang.CauHinh CauHinhChung => NenTang.CauHinh.Chung;
 
     public DbSet<PhienDangNhap> PhienDangNhap => Set<PhienDangNhap>();
 
