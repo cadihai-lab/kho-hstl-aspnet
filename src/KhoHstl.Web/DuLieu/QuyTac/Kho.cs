@@ -103,6 +103,7 @@ public partial class BangDanhMuc
     [System.ComponentModel.DataAnnotations.Schema.NotMapped] public int SoDong { get; set; }
     public bool SuaDuoc => TrangThai == CacTrangThai.NHAP;
     /// <summary>Id mọi người đã nhập, sửa: không ai trong số này được tự ghi nhận ban hành.</summary>
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
     public List<long> DsNguoiDaSua
     {
         get => System.Text.Json.JsonSerializer.Deserialize<List<long>>(NguoiDaSua) ?? [];

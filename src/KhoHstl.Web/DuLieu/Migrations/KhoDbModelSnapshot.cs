@@ -36,11 +36,6 @@ namespace KhoHstl.DuLieu.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
-                    b.PrimitiveCollection<string>("DsNguoiDaSua")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)")
-                        .HasColumnName("ds_nguoi_da_sua");
-
                     b.Property<DateOnly>("HieuLucTu")
                         .HasColumnType("date")
                         .HasColumnName("hieu_luc_tu");

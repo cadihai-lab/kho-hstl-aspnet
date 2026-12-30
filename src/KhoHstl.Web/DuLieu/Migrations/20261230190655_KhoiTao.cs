@@ -266,8 +266,7 @@ namespace KhoHstl.DuLieu.Migrations
                     nguoi_tao_id = table.Column<long>(type: "bigint", nullable: true),
                     ngay_tao = table.Column<DateTime>(type: "datetime2(6)", nullable: false),
                     nguoi_ghi_nhan_id = table.Column<long>(type: "bigint", nullable: true),
-                    thoi_diem_ghi_nhan = table.Column<DateTime>(type: "datetime2(6)", nullable: true),
-                    ds_nguoi_da_sua = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    thoi_diem_ghi_nhan = table.Column<DateTime>(type: "datetime2(6)", nullable: true)
                 },
                 constraints: table =>
                 {
