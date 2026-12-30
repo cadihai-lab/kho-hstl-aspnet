@@ -30,7 +30,7 @@ public partial class ViTri : ICoKiemTra
     public string TenNgan => Ten.Split(" - ")[0].Trim() is { Length: > 0 } t ? t : Ten;
     public string DuongDan => string.Join(" › ", DsToTien().AsEnumerable().Reverse().Append(this).Select(v => v.Ten));
     public int SoHop(KhoDb db) { var ids = DsIdCaNhanh(db); return db.Hop.Count(h => h.ConSuDung && ids.Contains(h.ViTriId)); }
-    public ViTri KhoGoc => Kho ?? this;
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped] public ViTri KhoGoc => Kho ?? this;
 
     public void KiemTra(KhoDb db)
     {

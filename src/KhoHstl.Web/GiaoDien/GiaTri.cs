@@ -163,6 +163,7 @@ public static class GiaTri
         double or decimal => Convert.ToString(v, CultureInfo.InvariantCulture)!.Replace('.', ','),
         IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),
         ITuple t => "(" + string.Join(", ", Enumerable.Range(0, t.Length).Select(i => Repr(t[i]))) + ")",
+        IDictionary<string, object?> d => "{" + string.Join(", ", d.Select(x => $"'{x.Key}': {Repr(x.Value)}")) + "}",
         IList l => "[" + string.Join(", ", l.Cast<object?>().Select(Repr)) + "]",
         _ => v.ToString() ?? "",
     };
@@ -188,7 +189,7 @@ public static class GiaTri
         return ra.ToString();
     }
 
-    public static string Html(object? v) => v is AnToan a ? a.Html : Thoat(Chu(v));
+    public static string Html(object? v) => v switch { AnToan a => a.Html, ICoHtml o => o.Html, _ => Thoat(Chu(v)) };
 
     public static IEnumerable<object?> DuyetQua(object? v) => v switch
     {

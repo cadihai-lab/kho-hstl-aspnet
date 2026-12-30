@@ -46,7 +46,7 @@ public static class NhatKy
             var hash = TinhHash(thoiGian, nguoiDung?.Id, ten, ip, hanhDong, dt, dtId, moTa,
                 ChuanHoaJson.Doc(jt), ChuanHoaJson.Doc(js), hashTruoc);
             db.Database.ExecuteSql($"""
-                INSERT INTO nhat_ky_nhatkyhethong (thoi_gian, nguoi_dung_id, ten_dang_nhap, dia_chi_ip, hanh_dong, doi_tuong,
+                INSERT INTO [dbo].[nhat_ky_nhatkyhethong] (thoi_gian, nguoi_dung_id, ten_dang_nhap, dia_chi_ip, hanh_dong, doi_tuong,
                     doi_tuong_id, mo_ta, du_lieu_truoc, du_lieu_sau, hash_truoc, hash)
                 VALUES ({thoiGian}, {nguoiDung?.Id}, {ten}, {ip}, {hanhDong}, {dt}, {dtId}, {moTa}, {jt}, {js}, {hashTruoc}, {hash})
                 """);

@@ -88,5 +88,10 @@ public static class NhatKyTuDong
 
     private static readonly HashSet<string> CotJson = ["so_do", "nguoi_da_sua"];
 
-    private static object? GiaTri(PropertyEntry p, object? v) => v is string s && CotJson.Contains(p.Metadata.GetColumnName()) ? ChuanHoaJson.Doc(s) : v;
+    private static object? GiaTri(PropertyEntry p, object? v)
+    {
+        if (v is not string s) return v;
+        var cot = p.Metadata.GetColumnName();
+        return CotJson.Contains(cot) ? ChuanHoaJson.Doc(s) : cot.StartsWith("tim_kiem") ? TimKiem.BoDanhDau(s) : s;
+    }
 }

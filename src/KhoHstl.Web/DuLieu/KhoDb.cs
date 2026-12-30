@@ -29,6 +29,7 @@ public partial class KhoDb(DbContextOptions<KhoDb> o, NguCanh? nguCanh = null) :
 
     protected override void OnModelCreating(ModelBuilder b)
     {
+        b.HasDefaultSchema("dbo");
         b.UseCollation("Vietnamese_100_CS_AS");
         CauHinh(b);
         b.Entity<PhienDangNhap>(e =>
@@ -109,8 +110,7 @@ public partial class KhoDb(DbContextOptions<KhoDb> o, NguCanh? nguCanh = null) :
             try { return viec(); }
             catch
             {
-                ChangeTracker.Clear();
-                gd.RollbackToSavepoint(ten);
+                HoanLai(gd, ten);
                 throw;
             }
         }
@@ -122,6 +122,20 @@ public partial class KhoDb(DbContextOptions<KhoDb> o, NguCanh? nguCanh = null) :
             return kq;
         }
         catch { ChangeTracker.Clear(); throw; }
+    }
+
+    /// <summary>Về điểm lưu; các dòng đang giữ trong bộ nhớ đọc lại từ CSDL để trang báo lỗi hiện đúng dữ liệu đang có.</summary>
+    private void HoanLai(IDbContextTransaction gd, string ten)
+    {
+        var ds = ChangeTracker.Entries().ToList();
+        try
+        {
+            gd.RollbackToSavepoint(ten);
+            foreach (var e in ds) if (e.State == EntityState.Added) e.State = EntityState.Detached;
+            foreach (var e in ds) if (e.State != EntityState.Detached) e.Reload();
+        }
+        catch (Exception e) when (e is Microsoft.Data.SqlClient.SqlException or InvalidOperationException) { ChangeTracker.Clear(); }
+        NguCanh.XoaBoNhoQuyen();
     }
 
     public void TronVen(Action viec) => TronVen(() => { viec(); return 0; });
@@ -144,7 +158,7 @@ public partial class KhoDb(DbContextOptions<KhoDb> o, NguCanh? nguCanh = null) :
         var ra = new List<T>();
         foreach (var lo in ids.Distinct().Order().Chunk(1000))
         {
-            var sql = $"SELECT * FROM [{loai.GetTableName()}] WITH (UPDLOCK, ROWLOCK) WHERE [{khoa.GetColumnName()}] IN ({string.Join(',', lo)})";
+            var sql = $"SELECT * FROM [dbo].[{loai.GetTableName()}] WITH (UPDLOCK, ROWLOCK) WHERE [{khoa.GetColumnName()}] IN ({string.Join(',', lo)})";
 #pragma warning disable EF1002 // tên bảng lấy từ mô hình, id là số nguyên
             ra.AddRange(Set<T>().FromSqlRaw(sql).AsTracking().ToList());
 #pragma warning restore EF1002

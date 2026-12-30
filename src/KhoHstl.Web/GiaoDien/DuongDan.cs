@@ -35,4 +35,19 @@ public static partial class DuongDan
 
     [GeneratedRegex("<(int|str|slug|uuid):([a-z_]+)>")]
     private static partial Regex Bien();
+
+    private static readonly Lazy<List<Regex>> MauKhop = new(() => [.. Bang.Values.Select(m => new Regex("^" + string.Concat(Regex.Split(m, "(<[a-z]+:[a-z_]+>)").Select(p =>
+        p.StartsWith("<int") ? "[0-9]+" : p.StartsWith("<slug") ? "[-a-zA-Z0-9_]+" : p.StartsWith('<') ? "[^/]+" : Regex.Escape(p))) + "$"))]);
+
+    /// <summary>Địa chỉ gần nhất phía trên có trong ứng dụng: /xet-huy/1/tep/ → /xet-huy/1/.</summary>
+    public static string TrangCha(string duongDan)
+    {
+        var phan = duongDan.Trim('/').Split('/').SkipLast(1).ToList();
+        for (; phan.Count > 0; phan.RemoveAt(phan.Count - 1))
+        {
+            var url = "/" + string.Join('/', phan) + "/";
+            if (MauKhop.Value.Any(m => m.IsMatch(url))) return url;
+        }
+        return "/";
+    }
 }

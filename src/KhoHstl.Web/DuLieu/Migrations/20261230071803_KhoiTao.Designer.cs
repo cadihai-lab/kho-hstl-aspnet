@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace KhoHstl.DuLieu.Migrations
 {
     [DbContext(typeof(KhoDb))]
-    [Migration("20261230070235_KhoiTao")]
+    [Migration("20261230071803_KhoiTao")]
     partial class KhoiTao
     {
         /// <inheritdoc />
@@ -20,6 +20,7 @@ namespace KhoHstl.DuLieu.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
+                .HasDefaultSchema("dbo")
                 .UseCollation("Vietnamese_100_CS_AS")
                 .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Proxies:ChangeTracking", false)
@@ -37,6 +38,11 @@ namespace KhoHstl.DuLieu.Migrations
                         .HasColumnName("id");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.PrimitiveCollection<string>("DsNguoiDaSua")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("ds_nguoi_da_sua");
 
                     b.Property<DateOnly>("HieuLucTu")
                         .HasColumnType("date")
@@ -118,7 +124,7 @@ namespace KhoHstl.DuLieu.Migrations
 
                     b.HasIndex("ThayTheId");
 
-                    b.ToTable("danh_muc_bangdanhmuc", null, t =>
+                    b.ToTable("danh_muc_bangdanhmuc", "dbo", t =>
                         {
                             t.HasTrigger("chan_danh_muc_bangdanhmuc");
                         });
@@ -193,7 +199,7 @@ namespace KhoHstl.DuLieu.Migrations
 
                     b.HasIndex("NguoiLapId");
 
-                    b.ToTable("khai_thac_bienbanhuhong", null, t =>
+                    b.ToTable("khai_thac_bienbanhuhong", "dbo", t =>
                         {
                             t.HasTrigger("chan_khai_thac_bienbanhuhong");
                         });
@@ -261,7 +267,7 @@ namespace KhoHstl.DuLieu.Migrations
 
                     b.HasIndex("NguoiLapId");
 
-                    b.ToTable("ho_so_chungtuketthuc", (string)null);
+                    b.ToTable("ho_so_chungtuketthuc", "dbo");
                 });
 
             modelBuilder.Entity("KhoHstl.DuLieu.DeXuatXoa", b =>
@@ -331,7 +337,7 @@ namespace KhoHstl.DuLieu.Migrations
                         .IsUnique()
                         .HasFilter("[trang_thai] = 'CHO_DUYET'");
 
-                    b.ToTable("ho_so_dexuatxoa", (string)null);
+                    b.ToTable("ho_so_dexuatxoa", "dbo");
                 });
 
             modelBuilder.Entity("KhoHstl.DuLieu.DiChuyenHop", b =>
@@ -379,7 +385,7 @@ namespace KhoHstl.DuLieu.Migrations
 
                     b.HasIndex("TuViTriId");
 
-                    b.ToTable("kho_dichuyenhop", null, t =>
+                    b.ToTable("kho_dichuyenhop", "dbo", t =>
                         {
                             t.HasTrigger("chan_kho_dichuyenhop");
                         });
@@ -441,7 +447,7 @@ namespace KhoHstl.DuLieu.Migrations
                     b.HasIndex("Ma")
                         .IsUnique();
 
-                    b.ToTable("to_chuc_donvi", null, t =>
+                    b.ToTable("to_chuc_donvi", "dbo", t =>
                         {
                             t.HasCheckConstraint("to_chuc_donvi_thu_tu_khong_am", "[thu_tu] >= 0");
                         });
@@ -485,7 +491,7 @@ namespace KhoHstl.DuLieu.Migrations
 
                     b.HasIndex("BienBanId");
 
-                    b.ToTable("khai_thac_dongbienban", null, t =>
+                    b.ToTable("khai_thac_dongbienban", "dbo", t =>
                         {
                             t.HasTrigger("chan_khai_thac_dongbienban");
 
@@ -560,7 +566,7 @@ namespace KhoHstl.DuLieu.Migrations
 
                     b.HasIndex("NguoiThemId");
 
-                    b.ToTable("xet_huy_dongdanhmuc", null, t =>
+                    b.ToTable("xet_huy_dongdanhmuc", "dbo", t =>
                         {
                             t.HasTrigger("chan_xet_huy_dongdanhmuc");
                         });
@@ -613,7 +619,7 @@ namespace KhoHstl.DuLieu.Migrations
 
                     b.HasIndex("HopCuId");
 
-                    b.ToTable("dieu_chuyen_dongdieuchuyen", null, t =>
+                    b.ToTable("dieu_chuyen_dongdieuchuyen", "dbo", t =>
                         {
                             t.HasTrigger("chan_dieu_chuyen_dongdieuchuyen");
                         });
@@ -670,7 +676,7 @@ namespace KhoHstl.DuLieu.Migrations
 
                     b.HasIndex("HopKiemKeId");
 
-                    b.ToTable("kiem_ke_dongkiemke", null, t =>
+                    b.ToTable("kiem_ke_dongkiemke", "dbo", t =>
                         {
                             t.HasTrigger("chan_kiem_ke_dongkiemke");
                         });
@@ -779,7 +785,7 @@ namespace KhoHstl.DuLieu.Migrations
 
                     b.HasIndex("TuHopId");
 
-                    b.ToTable("dieu_chuyen_dotdieuchuyen", null, t =>
+                    b.ToTable("dieu_chuyen_dotdieuchuyen", "dbo", t =>
                         {
                             t.HasTrigger("chan_dieu_chuyen_dotdieuchuyen");
                         });
@@ -857,7 +863,7 @@ namespace KhoHstl.DuLieu.Migrations
 
                     b.HasIndex("PhamViId");
 
-                    b.ToTable("kiem_ke_dotkiemke", null, t =>
+                    b.ToTable("kiem_ke_dotkiemke", "dbo", t =>
                         {
                             t.HasTrigger("chan_kiem_ke_dotkiemke");
                         });
@@ -919,7 +925,7 @@ namespace KhoHstl.DuLieu.Migrations
 
                     b.HasIndex("NguoiNhanId");
 
-                    b.ToTable("ho_so_dotnhapkho", null, t =>
+                    b.ToTable("ho_so_dotnhapkho", "dbo", t =>
                         {
                             t.HasTrigger("chan_ho_so_dotnhapkho");
                         });
@@ -1022,7 +1028,7 @@ namespace KhoHstl.DuLieu.Migrations
 
                     b.HasIndex("NguoiTiepNhanId");
 
-                    b.ToTable("ho_so_dotnopluu", null, t =>
+                    b.ToTable("ho_so_dotnopluu", "dbo", t =>
                         {
                             t.HasTrigger("chan_ho_so_dotnopluu");
                         });
@@ -1226,7 +1232,7 @@ namespace KhoHstl.DuLieu.Migrations
 
                     b.HasIndex("PhongId");
 
-                    b.ToTable("xet_huy_dotxethuy", null, t =>
+                    b.ToTable("xet_huy_dotxethuy", "dbo", t =>
                         {
                             t.HasTrigger("chan_xet_huy_dotxethuy");
 
@@ -1312,7 +1318,7 @@ namespace KhoHstl.DuLieu.Migrations
                     b.HasIndex("PhieuId")
                         .IsUnique();
 
-                    b.ToTable("khai_thac_giaonhan", null, t =>
+                    b.ToTable("khai_thac_giaonhan", "dbo", t =>
                         {
                             t.HasTrigger("chan_khai_thac_giaonhan");
 
@@ -1544,7 +1550,7 @@ namespace KhoHstl.DuLieu.Migrations
                         .IsUnique()
                         .HasFilter("[so_quan_ly] IS NOT NULL AND [phong_id] IS NOT NULL");
 
-                    b.ToTable("ho_so_hoso", null, t =>
+                    b.ToTable("ho_so_hoso", "dbo", t =>
                         {
                             t.HasTrigger("chan_ho_so_hoso");
 
@@ -1644,7 +1650,7 @@ namespace KhoHstl.DuLieu.Migrations
 
                     b.HasIndex("ViTriId");
 
-                    b.ToTable("kho_hop", null, t =>
+                    b.ToTable("kho_hop", "dbo", t =>
                         {
                             t.HasTrigger("chan_kho_hop");
                         });
@@ -1717,7 +1723,7 @@ namespace KhoHstl.DuLieu.Migrations
                         .IsUnique()
                         .HasFilter("[hop_id] IS NULL");
 
-                    b.ToTable("kiem_ke_hopkiemke", null, t =>
+                    b.ToTable("kiem_ke_hopkiemke", "dbo", t =>
                         {
                             t.HasTrigger("chan_kiem_ke_hopkiemke");
                         });
@@ -1769,7 +1775,7 @@ namespace KhoHstl.DuLieu.Migrations
                     b.HasIndex("MaSuaBam")
                         .IsUnique();
 
-                    b.ToTable("ho_so_lapkhongdangnhap", (string)null);
+                    b.ToTable("ho_so_lapkhongdangnhap", "dbo");
                 });
 
             modelBuilder.Entity("KhoHstl.DuLieu.LoaiHoSo", b =>
@@ -1836,7 +1842,7 @@ namespace KhoHstl.DuLieu.Migrations
                     b.HasIndex(new[] { "BangId", "Stt" }, "stt_duy_nhat_trong_bang")
                         .IsUnique();
 
-                    b.ToTable("danh_muc_loaihoso", null, t =>
+                    b.ToTable("danh_muc_loaihoso", "dbo", t =>
                         {
                             t.HasTrigger("chan_danh_muc_loaihoso");
 
@@ -1944,7 +1950,7 @@ namespace KhoHstl.DuLieu.Migrations
                     b.HasIndex("Username")
                         .IsUnique();
 
-                    b.ToTable("tai_khoan_nguoidung", null, t =>
+                    b.ToTable("tai_khoan_nguoidung", "dbo", t =>
                         {
                             t.HasCheckConstraint("tai_khoan_nguoidung_so_lan_dang_nhap_sai_khong_am", "[so_lan_dang_nhap_sai] >= 0");
                         });
@@ -2034,7 +2040,7 @@ namespace KhoHstl.DuLieu.Migrations
 
                     b.HasIndex("ThoiGian");
 
-                    b.ToTable("nhat_ky_nhatkyhethong", null, t =>
+                    b.ToTable("nhat_ky_nhatkyhethong", "dbo", t =>
                         {
                             t.HasTrigger("chan_nhat_ky_nhatkyhethong");
                         });
@@ -2070,7 +2076,7 @@ namespace KhoHstl.DuLieu.Migrations
                     b.HasIndex(new[] { "BangId", "Ten" }, "nhom_duy_nhat_trong_bang")
                         .IsUnique();
 
-                    b.ToTable("danh_muc_nhomhoso", null, t =>
+                    b.ToTable("danh_muc_nhomhoso", "dbo", t =>
                         {
                             t.HasTrigger("chan_danh_muc_nhomhoso");
 
@@ -2147,7 +2153,7 @@ namespace KhoHstl.DuLieu.Migrations
 
                     b.HasIndex("VaiTroId");
 
-                    b.ToTable("tai_khoan_phancong", (string)null);
+                    b.ToTable("tai_khoan_phancong", "dbo");
                 });
 
             modelBuilder.Entity("KhoHstl.DuLieu.PhienDangNhap", b =>
@@ -2176,7 +2182,7 @@ namespace KhoHstl.DuLieu.Migrations
 
                     b.HasIndex("NguoiDungId");
 
-                    b.ToTable("phien_dang_nhap", (string)null);
+                    b.ToTable("phien_dang_nhap", "dbo");
                 });
 
             modelBuilder.Entity("KhoHstl.DuLieu.PhieuYeuCau", b =>
@@ -2347,7 +2353,7 @@ namespace KhoHstl.DuLieu.Migrations
 
                     b.HasIndex("NguoiSuDungId");
 
-                    b.ToTable("khai_thac_phieuyeucau", null, t =>
+                    b.ToTable("khai_thac_phieuyeucau", "dbo", t =>
                         {
                             t.HasTrigger("chan_khai_thac_phieuyeucau");
 
@@ -2397,7 +2403,7 @@ namespace KhoHstl.DuLieu.Migrations
                     b.HasIndex("So")
                         .IsUnique();
 
-                    b.ToTable("ho_so_phong", null, t =>
+                    b.ToTable("ho_so_phong", "dbo", t =>
                         {
                             t.HasTrigger("chan_ho_so_phong");
                         });
@@ -2437,7 +2443,7 @@ namespace KhoHstl.DuLieu.Migrations
                     b.HasIndex("Ma")
                         .IsUnique();
 
-                    b.ToTable("tai_khoan_quyen", (string)null);
+                    b.ToTable("tai_khoan_quyen", "dbo");
                 });
 
             modelBuilder.Entity("KhoHstl.DuLieu.SoBanGiaoChiaKhoa", b =>
@@ -2524,7 +2530,7 @@ namespace KhoHstl.DuLieu.Migrations
 
                     b.HasIndex("NguoiNhanId");
 
-                    b.ToTable("kho_sobangiaochiakhoa", (string)null);
+                    b.ToTable("kho_sobangiaochiakhoa", "dbo");
                 });
 
             modelBuilder.Entity("KhoHstl.DuLieu.SoRaVaoKho", b =>
@@ -2621,7 +2627,7 @@ namespace KhoHstl.DuLieu.Migrations
 
                     b.HasIndex("TrangThai");
 
-                    b.ToTable("kho_soravaokho", (string)null);
+                    b.ToTable("kho_soravaokho", "dbo");
                 });
 
             modelBuilder.Entity("KhoHstl.DuLieu.TepDot", b =>
@@ -2669,7 +2675,7 @@ namespace KhoHstl.DuLieu.Migrations
 
                     b.HasIndex("NguoiTaiId");
 
-                    b.ToTable("xet_huy_tepdot", null, t =>
+                    b.ToTable("xet_huy_tepdot", "dbo", t =>
                         {
                             t.HasTrigger("chan_xet_huy_tepdot");
                         });
@@ -2739,7 +2745,7 @@ namespace KhoHstl.DuLieu.Migrations
                         .IsUnique()
                         .HasFilter("[con_hieu_luc] = 1 AND [nguoi_dung_id] IS NOT NULL");
 
-                    b.ToTable("xet_huy_thanhvienhoidong", null, t =>
+                    b.ToTable("xet_huy_thanhvienhoidong", "dbo", t =>
                         {
                             t.HasTrigger("chan_xet_huy_thanhvienhoidong");
                         });
@@ -2785,7 +2791,7 @@ namespace KhoHstl.DuLieu.Migrations
                     b.HasIndex("NguoiDungId")
                         .IsUnique();
 
-                    b.ToTable("thuc_hanh_thuchanhphien", null, t =>
+                    b.ToTable("thuc_hanh_thuchanhphien", "dbo", t =>
                         {
                             t.HasCheckConstraint("thuc_hanh_thuchanhphien_nguoi_dung_id_khong_am", "[nguoi_dung_id] >= 0");
                         });
@@ -2828,7 +2834,7 @@ namespace KhoHstl.DuLieu.Migrations
                     b.HasIndex("Ma")
                         .IsUnique();
 
-                    b.ToTable("tai_khoan_vaitro", (string)null);
+                    b.ToTable("tai_khoan_vaitro", "dbo");
                 });
 
             modelBuilder.Entity("KhoHstl.DuLieu.VanBanHoSo", b =>
@@ -2902,7 +2908,7 @@ namespace KhoHstl.DuLieu.Migrations
                     b.HasIndex(new[] { "HoSoId", "Stt" }, "stt_van_ban_duy_nhat")
                         .IsUnique();
 
-                    b.ToTable("ho_so_vanbanhoso", null, t =>
+                    b.ToTable("ho_so_vanbanhoso", "dbo", t =>
                         {
                             t.HasCheckConstraint("ho_so_vanbanhoso_stt_khong_am", "[stt] >= 0");
                         });
@@ -2990,7 +2996,7 @@ namespace KhoHstl.DuLieu.Migrations
 
                     b.HasIndex("ViTriChaId");
 
-                    b.ToTable("kho_vitri", null, t =>
+                    b.ToTable("kho_vitri", "dbo", t =>
                         {
                             t.HasTrigger("chan_kho_vitri");
 
@@ -3033,7 +3039,7 @@ namespace KhoHstl.DuLieu.Migrations
                     b.HasIndex(new[] { "ThanhVienId", "DongId" }, "xet_huy_mot_y_kien_mot_dong")
                         .IsUnique();
 
-                    b.ToTable("xet_huy_ykiengiulai", null, t =>
+                    b.ToTable("xet_huy_ykiengiulai", "dbo", t =>
                         {
                             t.HasTrigger("chan_xet_huy_ykiengiulai");
                         });
@@ -3053,7 +3059,7 @@ namespace KhoHstl.DuLieu.Migrations
 
                     b.HasIndex("hoso_id");
 
-                    b.ToTable("khai_thac_phieuyeucau_ho_so");
+                    b.ToTable("khai_thac_phieuyeucau_ho_so", "dbo");
                 });
 
             modelBuilder.Entity("tai_khoan_vaitro_quyen", b =>
@@ -3068,7 +3074,7 @@ namespace KhoHstl.DuLieu.Migrations
 
                     b.HasIndex("quyen_id");
 
-                    b.ToTable("tai_khoan_vaitro_quyen");
+                    b.ToTable("tai_khoan_vaitro_quyen", "dbo");
                 });
 
             modelBuilder.Entity("KhoHstl.DuLieu.BangDanhMuc", b =>

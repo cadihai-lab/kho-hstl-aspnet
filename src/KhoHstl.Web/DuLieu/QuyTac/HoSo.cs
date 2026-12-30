@@ -83,7 +83,7 @@ public partial class HoSo : ICoKiemTra, ITinhTruocKhiLuu
         ? null : NamKetThuc + ThoiHanSoNam + CauHinh.Chung.HO_SO_HET_HAN_CONG_THEM_NAM;
 
     /// <summary>Nơi hồ sơ đang nằm: vị trí của hộp/cặp/bìa, hoặc vị trí để rời.</summary>
-    public ViTri? ViTriThuc => HopId is not null ? Hop!.ViTri : ViTri;
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped] public ViTri? ViTriThuc => HopId is not null ? Hop!.ViTri : ViTri;
     public string MaNoiDat => HopId is not null ? Hop!.Ma : ViTriId is not null ? $"để rời {ViTri!.Ma}" : "";
     public string NoiDat => HopId is not null ? $"{Hop!.LoaiHienThi} số {Hop.Ma} · {Hop.ViTri.Ma}" : ViTriId is not null ? $"Để rời · {ViTri!.Ma}" : "";
     public string SoTapHienThi => TapSo is { } t && t != 0 ? $"Tập {t}/{GiaTri.Chu(TongSoTap)}" : "";
@@ -119,7 +119,7 @@ public partial class HoSo : ICoKiemTra, ITinhTruocKhiLuu
     }
 
     // Kết quả tìm trong mục lục văn bản (TimKiem.GanVanBanKhop), không lưu.
-    public List<VanBanHoSo> VanBanKhop { get; private set; } = [];
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped] public List<VanBanHoSo> VanBanKhop { get; private set; } = [];
     public int SoVanBanKhop { get; private set; }
     public int SoDongMucLuc { get; private set; }
     internal void DatVanBanKhop(List<VanBanHoSo> ds, int khop, int tong) => (VanBanKhop, SoVanBanKhop, SoDongMucLuc) = (ds, khop, tong);

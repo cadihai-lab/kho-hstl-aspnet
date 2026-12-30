@@ -20,10 +20,12 @@ public sealed partial class BoDungTrang(string thuMuc, bool nhoMau = true)
     public Func<string, object?[], string> TaoDuongDan { get; set; } = (t, _) => throw new InvalidOperationException($"Chưa cấu hình đường dẫn {t}");
     public Func<string, string> TepTinh { get; set; } = t => "/static/" + t;
 
-    public string Dung(string ten, Tui duLieu)
+    public string Dung(string ten, Tui duLieu, object? yeuCau = null)
     {
         var ra = new StringBuilder(16384);
-        Dung(ten, new NguCanhMau(this, duLieu), ra);
+        var c = new NguCanhMau(this, duLieu);
+        c.BoNho["yeu_cau"] = yeuCau;
+        Dung(ten, c, ra);
         return ra.ToString();
     }
 
