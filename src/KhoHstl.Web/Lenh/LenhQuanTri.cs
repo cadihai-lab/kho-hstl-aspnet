@@ -47,6 +47,12 @@ public static class LenhQuanTri
                 case "tao-quan-tri": return TaoQuanTri(db, ts);
                 case "chuyen-du-lieu": return ChuyenDuLieu.Chay(db, ts);
                 case "xuat-du-lieu-cu": return NguonGoi.Xuat(db, ts);
+                case "sao-luu": return SaoLuu.Chay(db);
+                case "phuc-hoi": return SaoLuu.PhucHoi(db, ts);
+                case "cap-quyen":
+                    CaiDatCsdl.CapQuyen(db, ts.GetValueOrDefault("tai-khoan") is { Length: > 0 } tk ? tk : throw new LoiNghiepVu("Thiếu --tai-khoan <tài khoản chạy web>."));
+                    Console.WriteLine("Đã cấp quyền cho tài khoản chạy web.");
+                    return 0;
                 case "nap-so-do": return NapSoDo(db, args, ts);
                 case "don-thuc-hanh":
                     Console.WriteLine($"Đã xóa {KhoThu.DonHetHan(db)} kho thử.");
@@ -57,7 +63,7 @@ public static class LenhQuanTri
                     Console.WriteLine(hopLe ? $"Toàn vẹn: {n} dòng." : $"PHÁT HIỆN SAI LỆCH: {loi.Count} lỗi trong {n} dòng.");
                     return hopLe ? 0 : 1;
                 default:
-                    Console.Error.WriteLine($"Không có lệnh {args[0]}. Các lệnh: nang-cap-csdl, tao-quan-tri, kiem-tra-nhat-ky, don-thuc-hanh, xuat-du-lieu-cu, chuyen-du-lieu, nap-so-do");
+                    Console.Error.WriteLine($"Không có lệnh {args[0]}. Các lệnh: nang-cap-csdl, tao-quan-tri, kiem-tra-nhat-ky, don-thuc-hanh, cap-quyen, sao-luu, phuc-hoi, xuat-du-lieu-cu, chuyen-du-lieu, nap-so-do");
                     return 2;
             }
         }

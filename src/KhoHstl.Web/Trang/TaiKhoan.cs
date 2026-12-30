@@ -33,8 +33,9 @@ public sealed class TaiKhoan : TrangWeb
     {
         if (NdHoacKhach is { } nd)
         {
+            Db.Ghi(HD.DANG_XUAT, nd); // đang thực hành thì dòng này nằm trong kho thử, như bản cũ
+            Db.VaoKho(null);
             KhoThu.XoaKho(Db, nd.Id);
-            Db.Ghi(HD.DANG_XUAT, nd);
         }
         Yc.Phien.DangXuat();
         return Chuyen("dang_nhap");

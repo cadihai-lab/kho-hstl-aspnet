@@ -22,6 +22,25 @@ public static partial class CaiDatCsdl
         DuLieuGoc(db);
     }
 
+    /// <summary>Tài khoản chạy web chỉ được đọc, ghi dữ liệu và gọi thủ tục có sẵn; không sửa cấu trúc, không sửa hay xóa nhật ký. Tên đăng nhập SQL đã có thì
+    /// dùng luôn (thử nghiệm), chưa có thì tạo từ tài khoản Windows. Chạy lại nhiều lần không sao.</summary>
+    public static void CapQuyen(KhoDb db, string taiKhoan)
+    {
+        var (t, c) = ("[" + taiKhoan.Replace("]", "]]") + "]", "N'" + taiKhoan.Replace("'", "''") + "'");
+#pragma warning disable EF1002 // tên tài khoản đã được đặt trong ngoặc, thoát ký tự ở trên
+        db.Database.ExecuteSqlRaw($$"""
+            IF SUSER_ID({{c}}) IS NULL CREATE LOGIN {{t}} FROM WINDOWS WITH DEFAULT_DATABASE = [master];
+            -- CSDL phục hồi từ máy khác mang theo người dùng cũ không còn khớp với tài khoản của máy này.
+            IF EXISTS (SELECT 1 FROM sys.database_principals WHERE name = {{c}} AND sid <> SUSER_SID({{c}})) DROP USER {{t}};
+            IF USER_ID({{c}}) IS NULL CREATE USER {{t}} FOR LOGIN {{t}};
+            ALTER ROLE db_datareader ADD MEMBER {{t}};
+            ALTER ROLE db_datawriter ADD MEMBER {{t}};
+            GRANT EXECUTE ON SCHEMA::dbo TO {{t}};
+            DENY UPDATE, DELETE ON dbo.nhat_ky_nhatkyhethong TO {{t}};
+            """);
+#pragma warning restore EF1002
+    }
+
     /// <summary>Danh sách quyền và vai trò ban đầu, chỉ nạp khi bảng còn trống.</summary>
     public static void DuLieuGoc(KhoDb db)
     {

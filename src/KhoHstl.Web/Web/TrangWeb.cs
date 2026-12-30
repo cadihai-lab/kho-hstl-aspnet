@@ -194,8 +194,7 @@ public sealed class TrangDs<T> : IReadOnlyCollection<T>
         ObjectList = ids.Count == 0 ? [] : [.. q.Where(x => ids.Contains(EF.Property<long>(x!, "Id"))).AsEnumerable().OrderBy(x => ids.IndexOf(MaDong(x)))];
     }
 
-    private static readonly System.Reflection.PropertyInfo Id = typeof(T).GetProperty("Id")!;
-    private static long MaDong(T x) => Convert.ToInt64(Id.GetValue(x));
+    private static long MaDong(T x) => Convert.ToInt64(x!.GetType().GetProperty("Id")!.GetValue(x)); // T có thể là giao diện chung IThucThe
 
     public bool HasNext => Number < Paginator.NumPages;
     public bool HasPrevious => Number > 1;

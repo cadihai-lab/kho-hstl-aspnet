@@ -34,5 +34,10 @@ public sealed class CauHinh
     public string THU_MUC_KHOA { get; set; } = "khoa";
     public string THU_MUC_GIONG { get; set; } = "giong/vosk-model-vn-0.4";
 
+    /// <summary>Thư mục sao lưu; nơi thứ hai (ổ khác, ổ mạng) để trống nếu chưa có; số ngày giữ bản cũ (0 = không tự xóa).</summary>
+    public string SAO_LUU_DIR { get; set; } = "sao_luu";
+    public string SAO_LUU_DICH_2 { get; set; } = "";
+    public int SAO_LUU_GIU_NGAY { get; set; }
+
     public long TepToiDaByte => TEP_TAI_LEN_TOI_DA_MB * 1024L * 1024;
 }
