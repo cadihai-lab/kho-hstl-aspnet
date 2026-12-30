@@ -1,0 +1,64 @@
+{% extends "base.html" %}{% load giao_dien %}{% load static %}
+{% block title %}Kho lưu trữ{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h4 m-0 me-auto">Kho lưu trữ</h1>
+  <form method="get" class="d-flex gap-2 tim-tren-so-do order-last order-md-0" role="search">
+    <input class="form-control" name="tim" value="{{ tim }}" placeholder="Mã hồ sơ cần tìm trên sơ đồ" aria-label="Mã hồ sơ cần tìm trên sơ đồ">
+    <button class="btn btn-primary">Tìm</button>
+  </form>
+  {% if co_quyen_sua %}<a class="btn btn-success" href="{% url 'vi_tri_them' %}">Thêm kho</a>{% endif %}
+</div>
+{% if tim_loi %}<div class="alert alert-warning">{{ tim_loi }} <a href="{% url 'kho_ds' %}">Bỏ tìm</a></div>
+{% elif tim_thay %}<div class="alert alert-success">Hồ sơ <a href="{% url 'ho_so_chi_tiet' tim_thay.pk %}"><b>{{ tim_thay.ma }}</b></a> đang ở <b>{{ tim_thay.noi_dat }}</b> ({{ vt_tim.kho_goc.ten }}). Vị trí được tô đậm trên sơ đồ. <a href="{% url 'kho_ds' %}">Bỏ tìm</a></div>{% endif %}
+
+{% if ds_kho %}
+<div class="row g-3 mb-4">
+{% for k in ds_kho %}<div class="col-sm-6 col-xl-4">
+  <a class="the-kho" href="#kho-{{ k.kho.pk }}">
+    <h2>{{ k.kho.ten }} <span class="text-muted small fw-normal">{{ k.kho.ma }}</span>{% if not k.kho.con_su_dung %} <span class="badge bg-secondary">Ngừng</span>{% endif %}</h2>
+    <div class="the-kho-so">
+      <div><b>{{ k.so_ho_so|so }}</b><span>hồ sơ</span></div>
+      <div><b>{{ k.so_ke }}</b><span>kệ</span></div>
+      <div><b>{{ k.so_tang|so }}</b><span>tầng kệ</span></div>
+      <div><b>{{ k.so_hop|so }}</b><span>hộp/cặp/bìa</span></div>
+    </div>
+  </a>
+</div>{% endfor %}
+</div>
+{% endif %}
+
+{% for k in ds_kho %}
+<section class="card mb-4" id="kho-{{ k.kho.pk }}"><div class="card-body">
+<div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-2">
+  <h2 class="h5 m-0"><a href="{% url 'vi_tri_chi_tiet' k.kho.pk %}">{{ k.kho.ten }}</a> <span class="text-muted small">({{ k.kho.ma }})</span>{% if not k.kho.con_su_dung %} <span class="badge bg-secondary">Ngừng</span>{% endif %}</h2>
+  {% if k.kho.suc_chua_hop is not None %}<div class="small text-muted">Sức chứa {{ k.kho.suc_chua_hop }} hộp/cặp/bìa, đang dùng {{ k.so_hop }}</div>{% endif %}
+  {% if k.ve_duoc %}<a class="btn btn-sm btn-outline-primary ms-auto" href="{% url 've_so_do' k.kho.pk %}">{% if k.so_do %}Sửa sơ đồ{% else %}Vẽ sơ đồ{% endif %}</a>{% endif %}
+</div>
+{% if k.so_do %}
+<div class="row g-3 mb-2">
+  <div class="col-xl-8">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+      <p class="small text-muted m-0">Số dưới mã kệ là số hồ sơ đang ở kệ đó. Bấm vào kệ để xem từng tầng kệ.</p>
+      <span class="sd-thang-mau" aria-label="Chú thích màu: xám là kệ trống, xanh càng đậm kệ càng nhiều hồ sơ"><i style="background:#ecece8"></i> Trống <i class="ms-2" style="background:#E3EEF8"></i><i style="background:#C2DAF0"></i><i style="background:#93BDE3"></i><i style="background:#5F9AD0"></i> Nhiều hồ sơ</span>
+    </div>
+    <div class="so-do-khung"><svg data-so-do="{{ k.id_du_lieu }}" data-khung="tt-{{ k.kho.pk }}" role="img" aria-label="Sơ đồ mặt bằng {{ k.kho.ten }}"></svg></div>
+    <p class="sd-goi-y-vuot small text-muted mt-1 mb-0">Vuốt ngang trên sơ đồ để xem phần bên phải.</p>
+    {{ k.so_do|json_script:k.id_du_lieu }}
+  </div>
+  <div class="col-xl-4">
+    <aside class="sd-tt" id="tt-{{ k.kho.pk }}" aria-live="polite">
+      <div class="sd-tt-nhan">Vị trí đang chọn</div>
+      <p class="sd-tt-trong mt-2 mb-0">Chưa chọn kệ nào. Bấm vào một kệ trên sơ đồ để xem số hồ sơ, các tầng kệ và thao tác.</p>
+    </aside>
+  </div>
+</div>
+{% else %}<p class="small text-muted mb-2">Chưa có sơ đồ mặt bằng cho kho này.{% if k.ve_duoc %} Bấm “Vẽ sơ đồ” để tự vẽ phòng, dãy và kệ.{% endif %}</p>{% endif %}
+{% if k.so_vi_tri %}<details class="cay-kho" data-url="{% url 'kho_ds' %}?cay={{ k.kho.pk }}"><summary class="small">Danh sách dãy, kệ, tầng ({{ k.so_vi_tri }} vị trí)</summary>
+<div class="cay-kho-noi-dung mt-2"><p class="small text-muted mb-0">Đang tải… <a href="{% url 'kho_ds' %}?cay={{ k.kho.pk }}">Mở danh sách</a></p></div></details>{% endif %}
+</div></section>
+{% empty %}<p class="text-muted">Chưa có kho nào trong phạm vi của anh/chị.</p>
+{% endfor %}
+<script src="{% static 'js/so_do.js' %}"></script>
+<script src="{% static 'js/cay_kho.js' %}"></script>
+{% endblock %}

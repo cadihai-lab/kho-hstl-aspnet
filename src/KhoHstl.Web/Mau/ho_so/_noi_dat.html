@@ -1,0 +1,4 @@
+{% load giao_dien %}{# Nơi đặt hồ sơ trong danh sách: dòng 1 mã (đậm, không ngắt), dòng 2 từng cấp ghi rõ. Giống HoSo.noi_dat. #}{% if h.hop_id %}{% cac_cap_noi_dat h.hop.vi_tri as cap %}{% elif h.vi_tri_id %}{% cac_cap_noi_dat h.vi_tri as cap %}{% endif %}{% if h.hop_id or h.vi_tri_id %}<div class="nd-gon">
+<div class="nd-gon-dau"><svg class="bt" aria-hidden="true"><use href="#bt-noi-dat"/></svg>{% if h.hop_id %}<span>{{ h.hop.get_loai_display }} số</span> <strong class="nd-ma">{{ h.hop.ma }}</strong>{% else %}<span>Để rời tại</span> <strong class="nd-ma">{{ h.vi_tri.ma }}</strong>{% endif %}</div>
+{% if cap %}<div class="nd-gon-cap">{% for nhan, gt in cap %}<span class="text-nowrap">{{ nhan }} <b>{{ gt }}</b></span>{% if not forloop.last %}<span class="nd-ngan" aria-hidden="true">›</span>{% endif %}{% endfor %}</div>{% endif %}
+</div>{% endif %}

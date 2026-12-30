@@ -1,0 +1,52 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
+
+namespace KhoHstl.DuLieu;
+
+/// <summary>Tạo hoặc nâng cấp cấu trúc CSDL. Bộ cài gọi bằng tài khoản quản trị; tài khoản chạy web không có quyền này.</summary>
+public static partial class CaiDatCsdl
+{
+    public static void NangCap(KhoDb db)
+    {
+        db.Database.Migrate();
+        // Người đọc không chờ người ghi (như PostgreSQL).
+        db.Database.ExecuteSqlRaw("""
+            IF (SELECT is_read_committed_snapshot_on FROM sys.databases WHERE database_id = DB_ID()) = 0
+                EXEC('ALTER DATABASE CURRENT SET READ_COMMITTED_SNAPSHOT ON WITH ROLLBACK IMMEDIATE')
+            """);
+        foreach (var khoi in Go().Split(DocTep("BaoVe.sql")))
+            if (!string.IsNullOrWhiteSpace(khoi)) db.Database.ExecuteSqlRaw(khoi.Replace("{", "{{").Replace("}", "}}"));
+        DuLieuGoc(db);
+    }
+
+    /// <summary>Danh sách quyền và vai trò ban đầu, chỉ nạp khi bảng còn trống.</summary>
+    public static void DuLieuGoc(KhoDb db)
+    {
+        if (db.Quyen.Any() || db.VaiTro.Any()) return;
+        using var d = JsonDocument.Parse(DocTep("du_lieu_goc.json"));
+        var quyen = d.RootElement.GetProperty("quyen").EnumerateArray()
+            .Select(q => new Quyen { Ma = q[0].GetString()!, Ten = q[1].GetString()!, Nhom = q[2].GetString()! }).ToList();
+        foreach (var q in quyen) { db.Add(q); db.SaveChanges(); } // từng dòng để id theo đúng thứ tự
+        var theoMa = quyen.ToDictionary(q => q.Ma);
+        foreach (var v in d.RootElement.GetProperty("vai_tro").EnumerateArray())
+        {
+            db.Add(new VaiTro
+            {
+                Ma = v.GetProperty("ma").GetString()!, Ten = v.GetProperty("ten").GetString()!,
+                MoTa = v.GetProperty("mo_ta").GetString()!, Nguon = v.GetProperty("nguon").GetString()!,
+                DsQuyen = [.. v.GetProperty("quyen").EnumerateArray().Select(q => theoMa[q.GetString()!])],
+            });
+            db.SaveChanges();
+        }
+    }
+
+    private static string DocTep(string ten)
+    {
+        using var r = new StreamReader(typeof(CaiDatCsdl).Assembly.GetManifestResourceStream("KhoHstl." + ten)!);
+        return r.ReadToEnd();
+    }
+
+    [GeneratedRegex(@"^GO\s*$", RegexOptions.Multiline)]
+    private static partial Regex Go();
+}
