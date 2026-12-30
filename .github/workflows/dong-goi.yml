@@ -7,7 +7,7 @@ name: Đóng gói và cài thử
 
 on:
   push:
-    paths: ["cai_dat/**", ".github/workflows/dong-goi.yml"]
+    paths: ["cai_dat/**", ".gitattributes", ".github/workflows/dong-goi.yml"]
   workflow_dispatch:
 
 permissions:
