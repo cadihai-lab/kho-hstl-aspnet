@@ -53,6 +53,7 @@ public static class LenhQuanTri
                     CaiDatCsdl.CapQuyen(db, ts.GetValueOrDefault("tai-khoan") is { Length: > 0 } tk ? tk : throw new LoiNghiepVu("Thiếu --tai-khoan <tài khoản chạy web>."));
                     Console.WriteLine("Đã cấp quyền cho tài khoản chạy web.");
                     return 0;
+                case "xuat-kiem-ke": return XuatKiemKe.Chay(db, ts);
                 case "nap-so-do": return NapSoDo(db, args, ts);
                 case "don-thuc-hanh":
                     Console.WriteLine($"Đã xóa {KhoThu.DonHetHan(db)} kho thử.");
@@ -63,7 +64,7 @@ public static class LenhQuanTri
                     Console.WriteLine(hopLe ? $"Toàn vẹn: {n} dòng." : $"PHÁT HIỆN SAI LỆCH: {loi.Count} lỗi trong {n} dòng.");
                     return hopLe ? 0 : 1;
                 default:
-                    Console.Error.WriteLine($"Không có lệnh {args[0]}. Các lệnh: nang-cap-csdl, tao-quan-tri, kiem-tra-nhat-ky, don-thuc-hanh, cap-quyen, sao-luu, phuc-hoi, xuat-du-lieu-cu, chuyen-du-lieu, nap-so-do");
+                    Console.Error.WriteLine($"Không có lệnh {args[0]}. Các lệnh: nang-cap-csdl, tao-quan-tri, kiem-tra-nhat-ky, don-thuc-hanh, cap-quyen, sao-luu, phuc-hoi, xuat-du-lieu-cu, chuyen-du-lieu, nap-so-do, xuat-kiem-ke");
                     return 2;
             }
         }

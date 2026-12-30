@@ -66,7 +66,7 @@ jobs:
       - name: Gom gói
         run: |
           $ErrorActionPreference = "Stop"
-          foreach ($t in "CAI_DAT.bat", "CAI_DAT.ps1", "PHUC_HOI.bat", "PHUC_HOI.ps1", "SAO_LUU.bat", "HUONG_DAN.txt") { Copy-Item cai_dat\$t goi\ }
+          foreach ($t in "CAI_DAT.bat", "CAI_DAT.ps1", "PHUC_HOI.bat", "PHUC_HOI.ps1", "SAO_LUU.bat", "LAY_DU_LIEU_KIEM_KE.bat", "HUONG_DAN.txt") { Copy-Item cai_dat\$t goi\ }
           foreach ($t in "LAY_DU_LIEU_CU.bat", "LAY_DU_LIEU_CU.ps1") { Copy-Item cai_dat\$t lay\ }
           $ngay = (Get-Date).ToUniversalTime().AddHours(7).ToString("dd/MM/yyyy HH:mm")
           Set-Content -Encoding utf8BOM goi\PHIEN_BAN.txt @("Bản số $env:GITHUB_RUN_NUMBER", "Mã nguồn: $(git rev-parse --short HEAD)", "Đóng gói: $ngay (giờ Việt Nam)")

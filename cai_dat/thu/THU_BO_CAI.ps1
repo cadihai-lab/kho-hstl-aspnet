@@ -33,8 +33,8 @@ $css = [regex]::Match($script:Than, 'href="(/static/css/app\.css[^"]*)"').Groups
 Dat ((Mo $css) -like "200*") "Tệp giao diện $css"
 Write-Host "Nút micro: $($script:Than.Length)"; Mo "/" | Out-Null; Write-Host "Có nút micro: $($script:Than -match 'micro')"
 
-$cv = & curl.exe -sv --max-time 20 "$L/tai-khoan/dang-nhap/" -o NUL 2>&1 | Out-String
-Dat ($cv -notmatch "SEC_E_UNTRUSTED_ROOT|certificate problem") "Chứng chỉ HTTPS được máy tin"
+$ma = & curl.exe -s --ssl-no-revoke --max-time 20 -o NUL -w "%{http_code}" "$L/tai-khoan/dang-nhap/"
+Dat ($ma -eq "200") "Chứng chỉ HTTPS được máy tin ($ma)"
 
 # Tài khoản chạy web không sửa được nhật ký, không tạo được bảng.
 $quyen = Hoi-Csdl "EXECUTE AS USER = 'IIS APPPOOL\KhoHSTL'; SELECT CONCAT(HAS_PERMS_BY_NAME('dbo.nhat_ky_nhatkyhethong','OBJECT','INSERT'), HAS_PERMS_BY_NAME('dbo.nhat_ky_nhatkyhethong','OBJECT','UPDATE'), HAS_PERMS_BY_NAME('dbo.nhat_ky_nhatkyhethong','OBJECT','DELETE'), HAS_PERMS_BY_NAME(NULL,'DATABASE','CREATE TABLE'), HAS_PERMS_BY_NAME(NULL,NULL,'CONTROL SERVER')); REVERT"
@@ -64,7 +64,7 @@ Dat ((Mo "/tai-khoan/dang-nhap/") -like "200*") "Web chạy với CSDL vừa ph�
 $kq = Gui "/tai-khoan/dang-nhap/" @{ username = "quantri"; password = "Kho-Thu-Nghiem-2026" }
 Dat ((Mo "/ho-so/") -like "200 $L/ho-so/*") "Đăng nhập lại được sau phục hồi"
 
-& "$Lay\ung_dung\KhoHstl.exe" xuat-du-lieu-cu --nguon "Host=127.0.0.1;Port=1;Username=a;Password=b" --ra "$env:TEMP\x.zip" 2>&1 | Out-Host
+& "$Lay\ung_dung\KhoHstl.exe" xuat-du-lieu-cu --nguon "Host=127.0.0.1;Port=1;Username=a;Password=b" --ra "$env:TEMP\x.zip" | Out-Host
 Dat ($LASTEXITCODE -eq 1) "Chương trình lấy dữ liệu cũ chạy được không cần cài .NET (báo lỗi kết nối gọn gàng)"
 & $Exe kiem-tra-nhat-ky; Dat ($LASTEXITCODE -eq 0) "Nhật ký toàn vẹn"
 # Chuyển nhà trọn vẹn: máy cũ (PostgreSQL có sẵn trên máy GitHub, dữ liệu bịa) -> LAY_DU_LIEU_CU -> CÀI MỚI kèm tệp dữ liệu.
@@ -92,5 +92,6 @@ Dat ($kq -like "*doi-mat-khau*") "Tài khoản bản cũ đăng nhập bằng m�
 $kq = Gui "/tai-khoan/doi-mat-khau/" @{ old_password = "1"; new_password1 = "Kho-Thu-Nghiem-2026"; new_password2 = "Kho-Thu-Nghiem-2026" }
 $kq = Mo "/ho-so/?q=chung+tu"
 Dat ($kq -like "200*" -and $script:Than -match "Chứng từ kế toán ngày") "Tìm không dấu ra hồ sơ của bản cũ ($kq)"
+& $Exe xuat-kiem-ke --ra "$env:TEMP\kk" | Out-Host; Dat (@(Get-ChildItem "$env:TEMP\kk" -Filter "kiem-ke-*.json").Count -eq 2) "Lấy dữ liệu kiểm kê cho hai kho"
 & $Exe kiem-tra-nhat-ky; Dat ($LASTEXITCODE -eq 0) "Nhật ký của bản cũ vẫn toàn vẹn sau khi chuyển"
 exit 0

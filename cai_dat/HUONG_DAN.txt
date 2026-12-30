@@ -23,3 +23,7 @@ SAO LƯU, PHỤC HỒI
   Tự sao lưu 17:30 hằng ngày vào C:\KhoHSTL\sao_luu. Sao lưu ngay: bấm đúp C:\KhoHSTL\SAO_LUU.bat.
   Thêm nơi thứ hai: mở C:\KhoHSTL\ung_dung\cau_hinh.json, điền SAO_LUU_DICH_2, ví dụ "E:\\SaoLuu-KhoHSTL" (dấu \ viết đôi).
   Phục hồi: bấm đúp C:\KhoHSTL\PHUC_HOI.bat rồi chọn bản.
+
+LẤY DỮ LIỆU CHO CHƯƠNG TRÌNH KIỂM KÊ BẰNG ĐIỆN THOẠI
+  Bấm đúp C:\KhoHSTL\LAY_DU_LIEU_KIEM_KE.bat. Mỗi kho ra một tệp trong C:\KhoHSTL\kiem_ke, tải lên trang kiểm kê như trước.
+  Tệp có tiêu đề hồ sơ, có thể có tên khách hàng: tải lên xong thì xóa.

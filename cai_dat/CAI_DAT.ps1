@@ -159,7 +159,7 @@ foreach ($d in $Goc, $UngDung, $DuLieuGoc, $SaoLuu, "$DuLieuGoc\tep", "$DuLieuGo
 if ($LASTEXITCODE -ge 8) { throw "robocopy lỗi (mã $LASTEXITCODE)" }
 if (Test-Path (Join-Path $Goi "giong")) { & robocopy.exe (Join-Path $Goi "giong") "$DuLieuGoc\giong" /E /NFL /NDL /NJH /NJS /NP | Out-Null; if ($LASTEXITCODE -ge 8) { throw "robocopy lỗi (mã $LASTEXITCODE)" } }
 $global:LASTEXITCODE = 0
-foreach ($t in "PHIEN_BAN.txt", "SAO_LUU.bat", "PHUC_HOI.bat", "PHUC_HOI.ps1", "HUONG_DAN.txt") { Copy-Item (Join-Path $Goi $t) $Goc -Force }
+foreach ($t in "PHIEN_BAN.txt", "SAO_LUU.bat", "LAY_DU_LIEU_KIEM_KE.bat", "PHUC_HOI.bat", "PHUC_HOI.ps1", "HUONG_DAN.txt") { Copy-Item (Join-Path $Goi $t) $Goc -Force }
 
 if ($CaiMoi) {
     $cauHinh = [ordered]@{ KhoHstl = [ordered]@{
