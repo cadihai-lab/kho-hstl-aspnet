@@ -99,4 +99,21 @@ public class NenTest
         Assert.StartsWith("pbkdf2_sha256$1000$", moi);
         Assert.True(MatKhau.Dung("abc", moi));
     }
+
+    /// <summary>Sổ in, mẫu in khi chưa có dòng nào: các dòng trống dựng bằng {% for i in "12345678" %}.</summary>
+    [Fact]
+    public void Lap_qua_tung_chu_cua_chuoi_viet_trong_mau()
+    {
+        var thu = Directory.CreateTempSubdirectory().FullName;
+        File.WriteAllText(Path.Combine(thu, "a.html"), "{% for i in \"123\" %}[{{ i }}]{% endfor %}");
+        Assert.Equal("[1][2][3]", new BoDungTrang(thu).Dung("a.html", new Tui(), null));
+        Directory.Delete(thu, true);
+    }
+
+    [Fact]
+    public void Loi_chung_cua_bieu_viet_thang_ra_trang()
+    {
+        Assert.Equal("", GiaTri.Html(new DsLoi([])));
+        Assert.Equal("<ul class=\"errorlist nonfield\"><li>a &lt; b</li></ul>", GiaTri.Html(new DsLoi(["a < b"])));
+    }
 }

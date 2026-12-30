@@ -101,6 +101,11 @@ Dat ($kq -like "*doi-mat-khau*") "Tài khoản bản cũ đăng nhập bằng m�
 $kq = Gui "/tai-khoan/doi-mat-khau/" @{ old_password = "1"; new_password1 = "Kho-Thu-Nghiem-2026"; new_password2 = "Kho-Thu-Nghiem-2026" }
 $kq = Mo "/ho-so/?q=chung+tu"
 Dat ($kq -like "200*" -and $script:Than -match "Chứng từ kế toán ngày") "Tìm không dấu ra hồ sơ của bản cũ ($kq)"
+$csrf = [regex]::Match($script:Than, 'data-csrf="([^"]+)"').Groups[1].Value
+[IO.File]::WriteAllText("$env:TEMP\cau.json", '{"cau": "co bao nhieu ho so"}')
+$kq = Mo "/tro-ly/hoi/" @("-H", "X-CSRFToken: $csrf", "-H", "Content-Type: application/json", "--data-binary", "@$env:TEMP\cau.json")
+Dat ($kq -like "200*" -and $script:Than -match "200") "Trợ lý trả lời ($kq)"
+foreach ($d in "/ho-so/gay/?id=1&tai=1", "/kho/hop/gay/?id=1&tai=1", "/kho/so-ra-vao/?in=1&word=1") { $kq = Mo $d; Dat ($kq -like "200*" -and $script:Than.StartsWith("PK")) "Tệp Word $d" }
 & $Exe xuat-kiem-ke --ra "$env:TEMP\kk" | Out-Host; Dat (@(Get-ChildItem "$env:TEMP\kk" -Filter "kiem-ke-*.json").Count -eq 2) "Lấy dữ liệu kiểm kê cho hai kho"
 & $Exe kiem-tra-nhat-ky; Dat ($LASTEXITCODE -eq 0) "Nhật ký của bản cũ vẫn toàn vẹn sau khi chuyển"
 exit 0

@@ -39,7 +39,7 @@ public class Bieu(DuLieuGui? duLieu = null, string tienTo = "") : IEnumerable<O>
 
     public DuLieuGui? DuLieu => duLieu;
     public string TienTo => tienTo;
-    public List<string> NonFieldErrors => LoiCuaO("");
+    public DsLoi NonFieldErrors => new(LoiCuaO(""));
     /// <summary>Lỗi theo tên ô; tên trống là lỗi chung.</summary>
     public Dictionary<string, List<string>> Errors { get { Kiem(); return _loi; } }
     public IEnumerable<string> MoiLoi => Errors.Values.SelectMany(x => x);
@@ -342,4 +342,10 @@ public class BieuMoHinh<T> : Bieu where T : class, IThucThe
         Db.SaveChanges();
         return DoiTuong;
     }
+}
+
+/// <summary>Các lỗi chung của biểu mẫu: lặp qua được, viết thẳng {{ form.non_field_errors }} thì ra danh sách như bản cũ, không có lỗi thì không ra gì.</summary>
+public sealed class DsLoi(IEnumerable<string> ds) : List<string>(ds), ICoHtml
+{
+    public string Html => Count == 0 ? "" : "<ul class=\"errorlist nonfield\">" + string.Concat(this.Select(x => $"<li>{GiaTri.Thoat(x)}</li>")) + "</ul>";
 }

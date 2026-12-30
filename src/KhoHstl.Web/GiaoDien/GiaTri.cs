@@ -199,6 +199,7 @@ public static class GiaTri
     public static IEnumerable<object?> DuyetQua(object? v) => v switch
     {
         null => [],
+        AnToan a => DuyetQua(a.Html),
         string s => s.EnumerateRunes().Select(r => (object?)r.ToString()),
         IDictionary<string, object?> d => d.Keys,
         OChon o => o.CacO(),
