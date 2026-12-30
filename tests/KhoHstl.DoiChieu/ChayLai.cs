@@ -165,14 +165,14 @@ public sealed class ChayLai
             var e = nd.RootElement;
             than = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { ma = KhoHstl.Trang.TroLyTrang.TaoMa(_may.Services, new(e.GetProperty("u").GetInt64(), e.GetProperty("h").GetInt64(), e.GetProperty("k").GetString()!, e.GetProperty("n").GetInt64(), luc)) }));
         }
-        var ctx = _may.SendAsync(c =>
+        HttpContext Goi(string duong, string? thamSo) => _may.SendAsync(c =>
         {
             var r = c.Request;
             r.Scheme = "http";
             r.Host = new("testserver");
             r.Method = y.GetProperty("pt").GetString()!;
             r.Path = PathString.FromUriComponent(Uri.EscapeDataString(duong).Replace("%2F", "/"));
-            r.QueryString = y.GetProperty("tham_so").GetString() is { Length: > 0 } q ? new("?" + q) : default;
+            r.QueryString = thamSo is { Length: > 0 } ? new("?" + thamSo) : default;
             if (y.GetProperty("kieu").GetString() is { Length: > 0 } k) r.ContentType = k;
             foreach (var h in y.GetProperty("dau").EnumerateObject()) r.Headers[h.Name[5..].Replace('_', '-')] = h.Value.GetString();
             r.Body = new MemoryStream(than);
@@ -180,9 +180,16 @@ public sealed class ChayLai
             r.Headers.Cookie = ma is null ? "" : $"{Phien.TEN_COOKIE}={ma}";
             c.Connection.RemoteIpAddress = IPAddress.TryParse(y.GetProperty("ip").GetString(), out var ip) ? ip : null;
         }).GetAwaiter().GetResult();
-        using var ms = new MemoryStream();
-        ctx.Response.Body.CopyTo(ms);
-        var tra = ms.ToArray();
+        static byte[] Doc(HttpContext c)
+        {
+            using var ms = new MemoryStream();
+            c.Response.Body.CopyTo(ms);
+            return ms.ToArray();
+        }
+        var q = y.GetProperty("tham_so").GetString();
+        var ctx = Goi(duong, q);
+        var tra = Doc(ctx);
+        if (Environment.GetEnvironmentVariable("KHO_THU_WORD") is { } thuMucWord && ctx.Response.StatusCode == 200 && trang is not null) LuuWord(thuMucWord, trang, tra, Goi, Doc, duong, q);
         Gio.DongHo = null;
 
         var khac = new List<string>();
@@ -200,6 +207,28 @@ public sealed class ChayLai
         khac.AddRange(SoThongBao(y, ctx));
         if (_xem is not null) { File.WriteAllBytes("/tmp/cu.html", Kho(y.GetProperty("tra").GetString()!)); File.WriteAllBytes("/tmp/moi.html", tra); }
         return khac;
+    }
+
+    /// <summary>Với biến KHO_THU_WORD=thư mục: mỗi trang in được tải thêm bản Word (?word=1), trang nhãn thì tải thêm gáy; tệp hỏng hoặc sai cấu trúc là báo lỗi.</summary>
+    private static void LuuWord(string thuMuc, string trang, byte[] html, Func<string, string?, HttpContext> goi, Func<HttpContext, byte[]> doc, string duong, string? q)
+    {
+        var them = new List<(string Ten, string Duong, string Q)>();
+        if (Encoding.UTF8.GetString(html).Contains("word=1\"")) them.Add((trang, duong, q + "&word=1"));
+        if (trang == "ho_so_nhan_qr") them.AddRange([("gay_ho_so_3", "/ho-so/gay/", q + "&tai=1"), ("gay_ho_so_5", "/ho-so/gay/", q + "&tai=1&rong=5"), ("gay_ho_so_2", "/ho-so/gay/", q + "&tai=1&rong=2")]);
+        if (trang == "hop_nhan") them.AddRange([("gay_hop_7", "/kho/hop/gay/", q + "&tai=1"), ("gay_hop_10", "/kho/hop/gay/", q + "&tai=1&rong=10")]);
+        foreach (var (ten, d, ts) in them)
+        {
+            var c = goi(d, ts);
+            var tep = doc(c);
+            if (c.Response.StatusCode != 200 || c.Response.ContentType?.Contains("wordprocessingml") != true) { Console.WriteLine($"WORD LỖI {ten} {d}?{ts}: {c.Response.StatusCode} {c.Response.ContentType}"); continue; }
+            using var w = DocumentFormat.OpenXml.Packaging.WordprocessingDocument.Open(new MemoryStream(tep), false);
+            var loi = new DocumentFormat.OpenXml.Validation.OpenXmlValidator().Validate(w).Take(3).Select(e => e.Description).ToList();
+            if (loi.Count > 0) Console.WriteLine($"WORD SAI {ten}: {string.Join(" | ", loi)}");
+            Directory.CreateDirectory(thuMuc);
+            var i = 1;
+            while (File.Exists($"{thuMuc}/{ten}.{i}.docx")) i++;
+            File.WriteAllBytes($"{thuMuc}/{ten}.{i}.docx", tep);
+        }
     }
 
     private static readonly HashSet<string> TrangDaCo = [.. typeof(TrangWeb).Assembly.GetTypes().SelectMany(t => t.GetMethods()).SelectMany(m => m.GetCustomAttributes(typeof(TrangAttribute), false)).Cast<TrangAttribute>().Select(a => a.Ten)];
