@@ -78,6 +78,7 @@ public static class LenhQuanTri
     {
         string Can(string t) => ts.GetValueOrDefault(t, "").Trim() is { Length: > 0 } v ? v : throw new LoiNghiepVu($"Thiếu --{t}");
         var (ten, maDv) = (Can("ten-dang-nhap").ToLowerInvariant(), Can("ma-don-vi").ToUpperInvariant());
+        if (ts.ContainsKey("neu-chua-co") && db.NguoiDung.Any()) { Console.WriteLine("Đã có tài khoản, không tạo thêm."); return 0; } // bộ cài chạy lại sau lần dở dang
         var hoa = ten.ToUpperInvariant();
         if (db.NguoiDung.Any(x => x.Username.ToUpper() == hoa)) throw new LoiNghiepVu("Tên đăng nhập đã tồn tại.");
         var mk = Environment.GetEnvironmentVariable("KHO_HSTL_MAT_KHAU_QUAN_TRI") ?? "";

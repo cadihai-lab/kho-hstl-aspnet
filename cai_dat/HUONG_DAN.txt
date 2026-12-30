@@ -1,0 +1,25 @@
+﻿KHO HSTL (bản ASP.NET Core) - HƯỚNG DẪN CÀI ĐẶT
+
+MÁY CHỦ
+  Windows Server 2019 trở lên, bộ xử lý Intel hoặc AMD 64 bit, RAM từ 8 GB, ổ C còn trống từ 20 GB.
+  Không cần Internet. Bộ cài tự thêm IIS, .NET 10 và SQL Server 2025 Express (bản cài riêng tên KHOHSTL).
+  SQL Server và các trang web khác đang có trên máy không bị thay đổi.
+
+CÀI LẦN ĐẦU
+  1. (Nếu mang dữ liệu bản cũ sang) Trên máy đang chạy bản cũ: giải nén KhoHSTL_LayDuLieuCu, bấm đúp LAY_DU_LIEU_CU.bat.
+     Chép tệp du_lieu_cu_....zip vừa tạo sang máy chủ mới, đặt cạnh CAI_DAT.bat.
+  2. Trên máy chủ mới: giải nén KhoHSTL_CaiDat, bấm đúp CAI_DAT.bat, bấm Yes rồi Enter. Chờ khoảng 10 đến 20 phút.
+  3. Mở https://localhost. Đăng nhập tài khoản quản trị, mật khẩu tạm là 1, ĐỔI NGAY.
+     Có nạp dữ liệu bản cũ: mọi tài khoản cũ đều dùng mật khẩu tạm 1 và phải đổi khi đăng nhập lần đầu.
+     Không nạp: tài khoản quản trị là quantri.
+  4. Kết quả và địa chỉ truy cập nằm trong C:\KhoHSTL\KET_QUA_CAI_DAT.txt.
+  5. Máy trạm: cài C:\KhoHSTL\CHUNG_CHI_GOC_cai_vao_may_tram.cer vào "Trusted Root Certification Authorities"
+     (CNTT đẩy một lần bằng Group Policy) để trình duyệt không cảnh báo.
+
+CẬP NHẬT
+  Giải nén KhoHSTL_CapNhat, bấm đúp CAI_DAT.bat. Bộ cài tự sao lưu trước, dữ liệu giữ nguyên.
+
+SAO LƯU, PHỤC HỒI
+  Tự sao lưu 17:30 hằng ngày vào C:\KhoHSTL\sao_luu. Sao lưu ngay: bấm đúp C:\KhoHSTL\SAO_LUU.bat.
+  Thêm nơi thứ hai: mở C:\KhoHSTL\ung_dung\cau_hinh.json, điền SAO_LUU_DICH_2, ví dụ "E:\\SaoLuu-KhoHSTL" (dấu \ viết đôi).
+  Phục hồi: bấm đúp C:\KhoHSTL\PHUC_HOI.bat rồi chọn bản.

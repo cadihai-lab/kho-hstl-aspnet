@@ -1,0 +1,69 @@
+﻿<# Thử bộ cài trên máy Windows sạch của GitHub (chạy sau CAI_DAT.ps1). KHÔNG chạy trên máy thật: có nạp dữ liệu giả. #>
+param([string]$Goi, [string]$Lay)
+$ErrorActionPreference = "Stop"
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+if (-not $env:GITHUB_ACTIONS) { throw "Chỉ chạy trên GitHub Actions" }
+$Exe = "C:\KhoHSTL\ung_dung\KhoHstl.exe"; $L = "https://localhost"; $K = "$env:TEMP\thu.cookie"
+function Dat($dung, $viec) { if ($dung) { Write-Host "ĐẠT  $viec" -ForegroundColor Green } else { throw "KHÔNG ĐẠT: $viec" } }
+function Mo($duong, $them = @()) {
+    $tep = "$env:TEMP\thu.html"
+    $ma = & curl.exe -sk -b $K -c $K -L -o $tep -w "%{http_code} %{url_effective}" "$L$duong" @them
+    $script:Than = [IO.File]::ReadAllText($tep, [Text.Encoding]::UTF8); return $ma
+}
+function Gui($duong, $o) {
+    Mo $duong | Out-Null
+    $csrf = [regex]::Match($script:Than, 'name="csrfmiddlewaretoken" value="([^"]+)"').Groups[1].Value
+    $ts = @("--data-urlencode", "csrfmiddlewaretoken=$csrf"); foreach ($k in $o.Keys) { $ts += @("--data-urlencode", "$k=$($o[$k])") }
+    return (Mo $duong $ts)
+}
+function Hoi-Csdl($cau) {
+    $kn = (Get-Content -Encoding UTF8 C:\KhoHSTL\ung_dung\cau_hinh.json -Raw | ConvertFrom-Json).KhoHstl.KET_NOI -replace 'Trust ?Server ?Certificate=\w+;?', ''
+    $c = New-Object Data.SqlClient.SqlConnection $kn; $c.Open()
+    try { $l = $c.CreateCommand(); $l.CommandText = $cau; return $l.ExecuteScalar() } finally { $c.Close() }
+}
+
+$kq = Gui "/tai-khoan/dang-nhap/" @{ username = "quantri"; password = "1" }
+Dat ($kq -like "*doi-mat-khau*") "Đăng nhập quantri / 1 thì phải đổi mật khẩu ($kq)"
+$kq = Gui "/tai-khoan/doi-mat-khau/" @{ old_password = "1"; new_password1 = "Kho-Thu-Nghiem-2026"; new_password2 = "Kho-Thu-Nghiem-2026" }
+Dat ($kq -eq "200 $L/") "Đổi mật khẩu xong vào Tổng quan ($kq)"
+foreach ($d in "/ho-so/", "/kho/", "/kho/hop/", "/danh-muc/", "/nhat-ky/", "/tai-khoan/nguoi-dung/", "/huong-dan/") { $kq = Mo $d; Dat ($kq -like "200 $L$d*") "Mở $d ($kq)" }
+Mo "/" | Out-Null
+$css = [regex]::Match($script:Than, 'href="(/static/css/app\.css[^"]*)"').Groups[1].Value
+Dat ((Mo $css) -like "200*") "Tệp giao diện $css"
+Write-Host "Nút micro: $($script:Than.Length)"; Mo "/" | Out-Null; Write-Host "Có nút micro: $($script:Than -match 'micro')"
+
+$cv = & curl.exe -sv --max-time 20 "$L/tai-khoan/dang-nhap/" -o NUL 2>&1 | Out-String
+Dat ($cv -notmatch "SEC_E_UNTRUSTED_ROOT|certificate problem") "Chứng chỉ HTTPS được máy tin"
+
+# Tài khoản chạy web không sửa được nhật ký, không tạo được bảng.
+$quyen = Hoi-Csdl "EXECUTE AS USER = 'IIS APPPOOL\KhoHSTL'; SELECT CONCAT(HAS_PERMS_BY_NAME('dbo.nhat_ky_nhatkyhethong','OBJECT','INSERT'), HAS_PERMS_BY_NAME('dbo.nhat_ky_nhatkyhethong','OBJECT','UPDATE'), HAS_PERMS_BY_NAME('dbo.nhat_ky_nhatkyhethong','OBJECT','DELETE'), HAS_PERMS_BY_NAME(NULL,'DATABASE','CREATE TABLE'), HAS_PERMS_BY_NAME(NULL,NULL,'CONTROL SERVER')); REVERT"
+Dat ($quyen -eq "10000") "Quyền tối thiểu của tài khoản web ($quyen)"
+
+New-Item -ItemType Directory -Force C:\KhoHSTL\du_lieu\tep\thu | Out-Null; Set-Content C:\KhoHSTL\du_lieu\tep\thu\a.txt "tep thu"
+Start-ScheduledTask KhoHSTL-SaoLuu; Start-Sleep 5
+for ($i = 0; $i -lt 60 -and (Get-ScheduledTask KhoHSTL-SaoLuu).State -eq "Running"; $i++) { Start-Sleep 2 }
+$b = @(Get-ChildItem -Directory C:\KhoHSTL\sao_luu -Filter "20*")
+Dat ($b.Count -eq 1 -and (Test-Path "$($b[0].FullName)\SHA256SUMS")) "Tác vụ sao lưu hằng ngày chạy được bằng SYSTEM"
+$b1 = $b[0].FullName
+
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$Goi\CAI_DAT.ps1" -KhongHoi | Out-Host
+Dat ($LASTEXITCODE -eq 0) "Cập nhật bằng gói KhoHSTL_CapNhat"
+Dat ((Mo "/ho-so/") -like "200 $L/ho-so/*") "Sau cập nhật vẫn còn đăng nhập"
+Dat (@(Get-ChildItem -Directory C:\KhoHSTL\sao_luu -Filter "20*").Count -eq 2) "Cập nhật có sao lưu trước"
+
+# Phục hồi về bản trước khi có thêm một đơn vị.
+$truoc = Hoi-Csdl "SELECT COUNT(*) FROM dbo.to_chuc_donvi"
+Hoi-Csdl "INSERT dbo.to_chuc_donvi (ma, ten, loai, thu_tu, con_hieu_luc, ngay_tao, ngay_cap_nhat) VALUES ('THU','Thu','PHONG',0,1,SYSUTCDATETIME(),SYSUTCDATETIME())" | Out-Null
+Remove-Item C:\KhoHSTL\du_lieu\tep\thu\a.txt
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\KhoHSTL\PHUC_HOI.ps1 -Nguon $b1 -KhongHoi | Out-Host
+Dat ($LASTEXITCODE -eq 0) "Phục hồi"
+Dat ((Hoi-Csdl "SELECT COUNT(*) FROM dbo.to_chuc_donvi") -eq $truoc) "Dữ liệu về đúng lúc sao lưu"
+Dat (Test-Path C:\KhoHSTL\du_lieu\tep\thu\a.txt) "Tệp đính kèm đã mất được trả lại"
+Dat ((Mo "/tai-khoan/dang-nhap/") -like "200*") "Web chạy với CSDL vừa phục hồi"
+$kq = Gui "/tai-khoan/dang-nhap/" @{ username = "quantri"; password = "Kho-Thu-Nghiem-2026" }
+Dat ((Mo "/ho-so/") -like "200 $L/ho-so/*") "Đăng nhập lại được sau phục hồi"
+
+& "$Lay\ung_dung\KhoHstl.exe" xuat-du-lieu-cu --nguon "Host=127.0.0.1;Port=1;Username=a;Password=b" --ra "$env:TEMP\x.zip" 2>&1 | Out-Host
+Dat ($LASTEXITCODE -eq 1) "Chương trình lấy dữ liệu cũ chạy được không cần cài .NET (báo lỗi kết nối gọn gàng)"
+& $Exe kiem-tra-nhat-ky; Dat ($LASTEXITCODE -eq 0) "Nhật ký toàn vẹn"
+exit 0
