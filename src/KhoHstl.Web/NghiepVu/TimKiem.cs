@@ -50,7 +50,7 @@ public sealed class PhanTich
 public static partial class TimKiem
 {
     public const char DAU = '\u0001';
-    public const int TOI_DA_TU = 10;
+    public const int TOI_DA_TU = 12;
 
     [GeneratedRegex("\"([^\"]*)\"|“([^”]*)”|(\\S+)")] private static partial Regex MauCum();
     [GeneratedRegex(@"^([0-9]{1,2})[/.-]([0-9]{1,2})[/.-]([0-9]{4})$")] private static partial Regex MauNgay();

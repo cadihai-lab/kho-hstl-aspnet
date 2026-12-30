@@ -19,20 +19,30 @@ public static class BangExcel
 
     public sealed record Trang(string Ten, List<List<object?>> Dong);
 
-    /// <summary>Đọc các trang của tệp .xlsx hoặc .xls. Ô ngày là DateTime, ô giờ là TimeSpan, số là double, ô trống là null.</summary>
-    public static List<Trang> DocTrang(byte[] nd, bool chiTrangDau = false)
+    /// <summary>Đọc các trang của tệp .xlsx hoặc .xls. Ô ngày là DateTime, ô giờ là TimeSpan, số là double, ô trống là null, ô lỗi công
+    /// thức là chữ "#VALUE!"…</summary>
+    public static List<Trang> DocTrang(byte[] nd, bool chiTrangDau = false, bool boTrangAn = false)
     {
         using var r = ExcelReaderFactory.CreateReader(new MemoryStream(nd));
         var ra = new List<Trang>();
         do
         {
+            if (boTrangAn && r.ResultsCount > 1 && r.VisibleState != "visible") continue;
             var ds = new List<List<object?>>();
-            while (r.Read()) ds.Add([.. Enumerable.Range(0, r.FieldCount).Select(i => r.GetValue(i) is var v && v is DBNull ? null : v)]);
+            while (r.Read()) ds.Add([.. Enumerable.Range(0, r.FieldCount).Select(i => r.GetCellError(i) is { } l ? LoiO_(l) : r.GetValue(i) is var v && v is DBNull ? null : v)]);
             ra.Add(new(r.Name, ds));
         }
         while (!chiTrangDau && r.NextResult());
         return ra;
     }
+
+    private static string LoiO_(CellError l) => l switch
+    {
+        CellError.NULL => "#NULL!", CellError.DIV0 => "#DIV/0!", CellError.REF => "#REF!", CellError.NAME => "#NAME?", CellError.NUM => "#NUM!", CellError.NA => "#N/A", _ => "#VALUE!",
+    };
+
+    /// <summary>0 → A, 25 → Z, 26 → AA.</summary>
+    public static string TenCot(int j) => XLHelper.GetColumnLetterFromNumber(j + 1);
 
     /// <summary>Ô Excel ra chữ: ngày dạng dd/mm/yyyy, số nguyên không kèm ".0".</summary>
     public static string OChu(object? v) => v switch
@@ -83,7 +93,7 @@ public static class BangExcel
         return ra;
     }
 
-    public static List<List<string>> DocCsv(string s)
+    public static List<List<string>> DocCsv(string s, char ngan = ',')
     {
         var ra = new List<List<string>>();
         var dong = new List<string>();
@@ -100,7 +110,7 @@ public static class BangExcel
                 else trongNhay = false;
             }
             else if (c == '"' && o.Length == 0) (trongNhay, coGi) = (true, true);
-            else if (c == ',') { dong.Add(o.ToString()); o.Clear(); coGi = true; }
+            else if (c == ngan) { dong.Add(o.ToString()); o.Clear(); coGi = true; }
             else if (c is '\r' or '\n') { if (c == '\r' && i + 1 < s.Length && s[i + 1] == '\n') i++; HetDong(); }
             else { o.Append(c); coGi = true; }
         }
@@ -152,6 +162,22 @@ public static class BangExcel
         r.Font.Bold = true;
         r.Fill.BackgroundColor = NEN_TIEU_DE;
         if (xuongDong) { r.Alignment.WrapText = true; r.Alignment.Vertical = XLAlignmentVerticalValues.Top; }
+    }
+
+    /// <summary>Tệp mẫu đơn giản: trang dữ liệu và trang "Huong dan" chỉ gồm các dòng nêu ra.</summary>
+    public static byte[] TaoMauGon(string tenTrang, string[] tieuDe, object?[][] viDu, (string Cot, string BatBuoc, string CachGhi)[] huongDan, double[] rong)
+    {
+        using var wb = new XLWorkbook();
+        var ws = wb.AddWorksheet(tenTrang);
+        DongTieuDe(ws, tieuDe);
+        for (var i = 0; i < viDu.Length; i++) ThemDong(ws, viDu[i], i + 2);
+        for (var j = 0; j < rong.Length; j++) ws.Column(j + 1).Width = rong[j];
+        var hd = wb.AddWorksheet("Huong dan");
+        ThemDong(hd, ["Cột", "Bắt buộc", "Cách ghi"], 1);
+        hd.Row(1).Style.Font.Bold = true;
+        for (var i = 0; i < huongDan.Length; i++) ThemDong(hd, [huongDan[i].Cot, huongDan[i].BatBuoc, huongDan[i].CachGhi], i + 2);
+        (hd.Column(1).Width, hd.Column(2).Width, hd.Column(3).Width) = (28, 10, 90);
+        return Luu(wb);
     }
 
     public sealed record TrangThem(string Ten, string[] TieuDe, List<object?[]> Dong, double[] Rong);

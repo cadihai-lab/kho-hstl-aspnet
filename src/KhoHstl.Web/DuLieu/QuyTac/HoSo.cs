@@ -110,6 +110,24 @@ public partial class HoSo : ICoKiemTra, ITinhTruocKhiLuu
         if (TapSo is { } t && t != 0 && TongSoTap is { } n && n != 0 && t > n) throw Loi("tap_so", "Tập số lớn hơn tổng số tập.");
     }
 
+    /// <summary>Kiểm tra cả từng ô lẫn quy tắc chung, cho dữ liệu không đi qua biểu mẫu (nhập từ tệp, tự điền). Trả về (ô, câu lỗi).</summary>
+    public List<(string O, string Loi)> KiemTraDayDu(KhoDb db)
+    {
+        var loi = new List<(string, string)>();
+        if (TieuDe.Length == 0) loi.Add(("tieu_de", "Trường này không được để trống."));
+        foreach (var (o, v) in new[] { ("thoi_gian_bat_dau", ThoiGianBatDau), ("thoi_gian_ket_thuc", ThoiGianKetThuc) })
+        {
+            if (v.Length == 0) continue;
+            List<string> l = [];
+            if (ThoiGianHoSo.Loi(v) is { } s) l.Add(s);
+            if (v.Length > 10) l.Add($"Giá trị này chỉ có tối đa 10 kí tự (hiện có {v.Length})");
+            if (l.Count > 0) loi.Add((o, string.Join(' ', l)));
+        }
+        try { KiemTra(db); }
+        catch (LoiNghiepVu e) { foreach (var (o, s) in e.TheoO) loi.Add((o, s)); }
+        return loi;
+    }
+
     public void TinhTruocKhiLuu()
     {
         TimKiem = NghiepVu.TimKiem.TaoCot(Ma, TieuDe, GhiChu);
