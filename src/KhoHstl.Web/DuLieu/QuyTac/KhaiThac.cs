@@ -76,6 +76,12 @@ public partial class DotXetHuy
     public string TenPhongIn => TenPhongKhoi.Length > 0 ? TenPhongKhoi : Phong?.Ten ?? "";
 }
 
-public partial class DongDanhMuc { public override string ToString() => $"{HoSo} ({LyDoHienThi})"; }
+public partial class DongDanhMuc
+{
+    public override string ToString() => $"{HoSo} ({LyDoHienThi})";
+    /// <summary>Ý kiến của thành viên đang mở trang (không lưu ở đây).</summary>
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped] public bool ToiGiu { get; set; }
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped] public string ToiLyDo { get; set; } = "";
+}
 public partial class ThanhVienHoiDong { public override string ToString() => $"{HoTen} - {VaiTroHienThi}"; }
 public partial class YKienGiuLai { public override string ToString() => $"{ThanhVien.HoTen}: {(GiuLai ? "giữ lại" : "đồng ý hủy")} {Dong.HoSo}"; }

@@ -10,7 +10,7 @@ public static class TepLuu
     /// <summary>Thư mục chứa tệp của từng bảng; {0:yyyy} là năm hiện tại.</summary>
     private static readonly Dictionary<string, string> ThuMuc = new()
     {
-        ["PhieuYeuCau.TepDeNghi"] = "khai_thac/de_nghi", ["PhieuYeuCau.BanQuet"] = "khai_thac/m13", ["GiaoNhan.BanQuet"] = "khai_thac/m14",
+        ["PhieuYeuCau.VanBanDeNghi"] = "khai_thac/de_nghi", ["PhieuYeuCau.BanQuet"] = "khai_thac/m13", ["GiaoNhan.BanQuet"] = "khai_thac/m14",
         ["BienBanHuHong.BanQuet"] = "khai_thac/m15", ["BangDanhMuc.TepQuyetDinh"] = "danh_muc", ["DotNopLuu.BanQuet"] = "nop_luu",
         ["DotNhapKho.BanQuet"] = "nhap_kho", ["TepDot.Tep"] = "xet_huy/{0:yyyy}", ["DotDieuChuyen.BanQuet"] = "dieu_chuyen",
     };

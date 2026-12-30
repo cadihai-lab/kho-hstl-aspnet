@@ -63,8 +63,14 @@ public static class NhatKyTuDong
             var sau = v.Sau ?? AnhChup(v.Dong);
             if (v.Dong.Entity is PhanCong or DonVi) db.NguCanh.XoaBoNhoQuyen();
             db.Ghi(v.Moi ? NhatKyHeThong.CacHanhDong.TAO : NhatKyHeThong.CacHanhDong.SUA, db.NguCanh.NguoiDung,
-                doiTuong: v.Ten, doiTuongId: KhoaChinh(v.Dong), moTa: v.Dong.Entity.ToString() ?? "", truoc: v.Truoc, sau: sau);
+                doiTuong: v.Ten, doiTuongId: KhoaChinh(v.Dong), moTa: MoTa(v.Dong), truoc: v.Truoc, sau: sau);
         }
+    }
+
+    private static string MoTa(EntityEntry e)
+    {
+        var (t, s) = (e.Metadata.ClrType, e.Entity.ToString() ?? "");
+        return s.StartsWith(t.Namespace!) ? $"{t.Name} object ({KhoaChinh(e)})" : s; // bảng không có tên gọi riêng
     }
 
     /// <summary>Mọi cột của một dòng, trừ mật khẩu. Khóa ngoại ghi theo tên trường (don_vi), không phải tên cột (don_vi_id).</summary>

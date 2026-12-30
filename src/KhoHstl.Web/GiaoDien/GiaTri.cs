@@ -147,6 +147,7 @@ public static class GiaTri
     {
         null => false,
         string s => a is not null && s.Contains(Chu(a), StringComparison.Ordinal),
+        AnToan s => a is not null && s.Html.Contains(Chu(a), StringComparison.Ordinal),
         ISet<string> h => a is not null && h.Contains(Chu(a)),
         IDictionary<string, object?> d => a is not null && d.ContainsKey(Chu(a)),
         IDictionary d => d.Keys.Cast<object?>().Any(k => Bang(a, k)),
