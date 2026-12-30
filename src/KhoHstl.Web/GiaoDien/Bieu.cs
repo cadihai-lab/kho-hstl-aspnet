@@ -20,6 +20,7 @@ public sealed class DuLieuGui(IReadOnlyDictionary<string, StringValues> chu, IFo
     public List<string> LayHet(string ten) => chu.TryGetValue(ten, out var v) ? [.. v.Select(x => x ?? "")] : [];
     public bool Co(string ten) => chu.ContainsKey(ten);
     public IEnumerable<string> CacTen => chu.Keys;
+    public bool CoTep => tep is { Count: > 0 };
     public IFormFile? Tep(string ten) => tep?.GetFile(ten);
     public IReadOnlyList<IFormFile> CacTep(string ten) => tep?.GetFiles(ten) ?? [];
 }

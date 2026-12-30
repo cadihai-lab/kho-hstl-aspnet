@@ -58,12 +58,14 @@ public sealed class BoLocYeuCau(KhoDb db, BoDungTrang bo, IAntiforgery chongGiaM
                 c.Result = TrangLoi(yc, e);
             }
         }
+        db.VaoKho(null);
         yc.Phien.Luu();
     }
 
     private async Task<IActionResult?> TruocKhiVao(YeuCau yc, TrangAttribute trang, System.Reflection.MethodInfo pt, bool gui)
     {
         if (yc.NguoiDung is { BatBuocDoiMatKhau: true } && !ChoPhepKhiMatKhauTam.Contains(trang.Ten)) return new RedirectResult(DuongDan.Tao("doi_mat_khau"));
+        if (ThucHanh(yc) is { } th) return th;
         if (gui && !await chongGiaMao.IsRequestValidAsync(yc.Http)) return yc.Ve("403_csrf.html", null, 403);
         if (trang.ChiGui && !gui)
         {
@@ -74,6 +76,32 @@ public sealed class BoLocYeuCau(KhoDb db, BoDungTrang bo, IAntiforgery chongGiaM
         if (yc.NguoiDung is null) return yc.VeDangNhap();
         foreach (var q in pt.GetCustomAttributes(typeof(QuyenAttribute), false).Cast<QuyenAttribute>())
             if (!db.CoQuyen(yc.NguoiDung, q.Ma)) return yc.TuChoi($"Thiếu quyền {q.Ma}");
+        return null;
+    }
+
+    public const string KHOA_THUC_HANH = "thuc_hanh";
+
+    /// <summary>Đang thực hành thì chuyển sang kho thử của đúng người đó. Trang bắt đầu, kết thúc thực hành ở lại kho thật.</summary>
+    private IActionResult? ThucHanh(YeuCau yc)
+    {
+        if (yc.Phien.Doc<Dictionary<string, string>>(KHOA_THUC_HANH) is not { } tt || yc.Http.Request.Path.StartsWithSegments("/thuc-hanh")) return null;
+        var ten = tt.GetValueOrDefault("schema", "");
+        if (yc.NguoiDung is not { } nd || ten != KhoThu.Ten(nd.Id))
+        {
+            yc.Phien.Xoa(KHOA_THUC_HANH);
+            return null;
+        }
+        var luc = Gio.BayGio();
+        if (db.ThucHanhPhien.AsNoTracking().FirstOrDefault(p => p.NguoiDungId == nd.Id) is not { } phien || luc - phien.CapNhat > KhoThu.HET_HAN || !KhoThu.DsKho(db).Contains(nd.Id))
+        {
+            KhoThu.XoaKho(db, nd.Id);
+            yc.Phien.Xoa(KHOA_THUC_HANH);
+            yc.Phien.ThemThongBao("info", "Phiên thực hành đã kết thúc, dữ liệu thử đã được xóa.");
+            return new RedirectResult(DuongDan.Tao("trang_chu"));
+        }
+        if (yc.DuLieu.CoTep) return new ContentResult { StatusCode = 400, ContentType = "text/plain; charset=utf-8", Content = "Chế độ thực hành không cho tải tệp lên. Bấm Kết thúc thực hành để làm việc thật." };
+        if (luc - phien.CapNhat > TimeSpan.FromMinutes(1)) db.ThucHanhPhien.Where(p => p.Id == phien.Id).ExecuteUpdate(s => s.SetProperty(p => p.CapNhat, luc));
+        yc.VaoKhoThu(ten);
         return null;
     }
 

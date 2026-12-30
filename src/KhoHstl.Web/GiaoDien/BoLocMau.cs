@@ -22,7 +22,7 @@ public static class BoLocMau
         ["add"] = (v, t) => So(v) + So(t),
         ["stringformat"] = (v, t) => GiaTri.Chu(t) is "s" ? GiaTri.Chu(v) : GiaTri.Chu(t) is "d" ? (v is null or "" ? "" : GiaTri.Chu(v)) : throw new NotSupportedException($"stringformat:{t}"),
         ["urlencode"] = (v, t) => MaHoa(GiaTri.Chu(v), t is null ? "/" : GiaTri.Chu(t)),
-        ["unlocalize"] = (v, _) => v is double or decimal ? Convert.ToString(v, CultureInfo.InvariantCulture) : GiaTri.Chu(v),
+        ["unlocalize"] = (v, _) => v is double d ? d.ToString("0.0###############", CultureInfo.InvariantCulture) : GiaTri.Chu(v),
         ["make_list"] = (v, _) => GiaTri.DuyetQua(GiaTri.Chu(v)).ToList(),
         ["escapejs"] = (v, _) => new AnToan(ThoatJs(GiaTri.Chu(v))),
         ["json_script"] = (v, t) => new AnToan(JsonTrongTrang(v, t is null ? null : GiaTri.Chu(t))),

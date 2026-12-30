@@ -15,7 +15,7 @@ public static partial class CaiDatCsdl
             IF (SELECT is_read_committed_snapshot_on FROM sys.databases WHERE database_id = DB_ID()) = 0
                 EXEC('ALTER DATABASE CURRENT SET READ_COMMITTED_SNAPSHOT ON WITH ROLLBACK IMMEDIATE')
             """);
-        foreach (var khoi in Go().Split(DocTep("BaoVe.sql")))
+        foreach (var khoi in Go().Split(DocTep("BaoVe.sql") + "\nGO\n" + DocTep("ThucHanh.sql")))
             if (!string.IsNullOrWhiteSpace(khoi)) db.Database.ExecuteSqlRaw(khoi.Replace("{", "{{").Replace("}", "}}"));
         DuLieuGoc(db);
     }

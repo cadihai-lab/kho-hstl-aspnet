@@ -33,6 +33,7 @@
     <EmbeddedResource Include="NghiepVu/mat_khau_pho_bien.txt.gz" LogicalName="KhoHstl.mat_khau_pho_bien.txt.gz" />
     <EmbeddedResource Include="NghiepVu/danh_muc_qd1876.csv" LogicalName="KhoHstl.danh_muc_qd1876.csv" />
     <EmbeddedResource Include="DuLieu/BaoVe.sql" LogicalName="KhoHstl.BaoVe.sql" />
+    <EmbeddedResource Include="DuLieu/ThucHanh.sql" LogicalName="KhoHstl.ThucHanh.sql" />
     <EmbeddedResource Include="GiaoDien/truong.json" LogicalName="KhoHstl.truong.json" />
     <EmbeddedResource Include="DuLieu/du_lieu_goc.json" LogicalName="KhoHstl.du_lieu_goc.json" />
     <Content Include="NoiDung/**" CopyToOutputDirectory="PreserveNewest" />

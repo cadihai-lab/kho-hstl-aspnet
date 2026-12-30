@@ -92,6 +92,14 @@ public sealed class YeuCau
         Http.User = nd is null ? new() : new(new System.Security.Claims.ClaimsIdentity([new("sub", nd.Id.ToString()), new("p", MaDauMatKhau(nd))], "phien"));
     }
 
+    /// <summary>Vào kho thử: dùng bản sao của người dùng ở đó, còn phiên đăng nhập và mã chống giả mạo vẫn theo tài khoản thật.</summary>
+    public void VaoKhoThu(string ten)
+    {
+        var id = NguoiDung!.Id;
+        Db.VaoKho(ten);
+        Db.NguCanh.NguoiDung = NguoiDung = Db.NguoiDung.Include(x => x.DonVi).First(x => x.Id == id);
+    }
+
     private static string MaDauMatKhau(NguoiDung nd) => nd.Password.Length > 12 ? nd.Password[^12..] : "";
 
     public ContentResult Ve(string mau, Tui? tui, int ma) => new() { Content = VeChuoi(mau, tui), ContentType = "text/html; charset=utf-8", StatusCode = ma };
@@ -113,7 +121,7 @@ public sealed class YeuCau
             bool? hd = null;
             goc["trong_hoi_dong_xet_huy"] = () => (object?)(hd ??= Db.ThanhVienHoiDong.ThamGia(u.Id).Any());
         }
-        goc["thuc_hanh_dang_chay"] = Phien.Doc<Dictionary<string, string>>("thuc_hanh")?.ToDictionary(x => x.Key, x => (object?)x.Value);
+        goc["thuc_hanh_dang_chay"] = Phien.Doc<Dictionary<string, string>>(BoLocYeuCau.KHOA_THUC_HANH)?.ToDictionary(x => x.Key, x => (object?)x.Value);
         if (QuayLai.Tinh(Trang.Ten, NguoiDung is not null) is { } ql) goc["quay_lai"] = ql;
         if (tui is not null) foreach (var (k, v) in tui) goc[k] = v;
         return Bo.Dung(mau, goc, this);

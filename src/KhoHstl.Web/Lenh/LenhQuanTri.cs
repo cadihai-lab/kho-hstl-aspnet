@@ -46,13 +46,16 @@ public static class LenhQuanTri
                     return 0;
                 case "tao-quan-tri": return TaoQuanTri(db, ts);
                 case "chuyen-du-lieu": return ChuyenDuLieu.Chay(db, ts);
+                case "don-thuc-hanh":
+                    Console.WriteLine($"Đã xóa {KhoThu.DonHetHan(db)} kho thử.");
+                    return 0;
                 case "kiem-tra-nhat-ky":
                     var (hopLe, n, loi) = NhatKy.KiemTraChuoi(db);
                     foreach (var l in loi) Console.WriteLine(l);
                     Console.WriteLine(hopLe ? $"Toàn vẹn: {n} dòng." : $"PHÁT HIỆN SAI LỆCH: {loi.Count} lỗi trong {n} dòng.");
                     return hopLe ? 0 : 1;
                 default:
-                    Console.Error.WriteLine($"Không có lệnh {args[0]}. Các lệnh: nang-cap-csdl, tao-quan-tri, kiem-tra-nhat-ky, chuyen-du-lieu");
+                    Console.Error.WriteLine($"Không có lệnh {args[0]}. Các lệnh: nang-cap-csdl, tao-quan-tri, kiem-tra-nhat-ky, don-thuc-hanh, chuyen-du-lieu");
                     return 2;
             }
         }
