@@ -46,6 +46,8 @@ public static class LenhQuanTri
                     return 0;
                 case "tao-quan-tri": return TaoQuanTri(db, ts);
                 case "chuyen-du-lieu": return ChuyenDuLieu.Chay(db, ts);
+                case "xuat-du-lieu-cu": return NguonGoi.Xuat(db, ts);
+                case "nap-so-do": return NapSoDo(db, args, ts);
                 case "don-thuc-hanh":
                     Console.WriteLine($"Đã xóa {KhoThu.DonHetHan(db)} kho thử.");
                     return 0;
@@ -55,11 +57,13 @@ public static class LenhQuanTri
                     Console.WriteLine(hopLe ? $"Toàn vẹn: {n} dòng." : $"PHÁT HIỆN SAI LỆCH: {loi.Count} lỗi trong {n} dòng.");
                     return hopLe ? 0 : 1;
                 default:
-                    Console.Error.WriteLine($"Không có lệnh {args[0]}. Các lệnh: nang-cap-csdl, tao-quan-tri, kiem-tra-nhat-ky, don-thuc-hanh, chuyen-du-lieu");
+                    Console.Error.WriteLine($"Không có lệnh {args[0]}. Các lệnh: nang-cap-csdl, tao-quan-tri, kiem-tra-nhat-ky, don-thuc-hanh, xuat-du-lieu-cu, chuyen-du-lieu, nap-so-do");
                     return 2;
             }
         }
         catch (LoiNghiepVu e) { Console.Error.WriteLine("Lỗi: " + e.Message); return 1; }
+        catch (InvalidDataException e) { Console.Error.WriteLine($"Lỗi: tệp dữ liệu hỏng hoặc chép thiếu ({e.Message}). Chép lại từ máy cũ."); return 1; }
+        catch (System.Data.Common.DbException e) { Console.Error.WriteLine("Lỗi cơ sở dữ liệu: " + e.Message); return 1; }
     }
 
     /// <summary>Tạo tài khoản quản trị đầu tiên. Bộ cài đưa mật khẩu tạm qua biến môi trường KHO_HSTL_MAT_KHAU_QUAN_TRI (phải đổi ở
@@ -85,6 +89,22 @@ public static class LenhQuanTri
             db.SaveChanges();
         });
         Console.WriteLine($"Đã tạo quản trị {ten}.");
+        return 0;
+    }
+
+    /// <summary>nap-so-do &lt;mã kho&gt; &lt;tệp.json&gt; --nguoi &lt;tên đăng nhập&gt; [--kiem-tra]: nạp sơ đồ mặt bằng cho một kho.</summary>
+    private static int NapSoDo(KhoDb db, string[] args, Dictionary<string, string> ts)
+    {
+        if (args.Length < 3 || args[1].StartsWith("--") || args[2].StartsWith("--")) throw new LoiNghiepVu("Cách dùng: nap-so-do <mã kho> <tệp.json> --nguoi <tên đăng nhập> [--kiem-tra]");
+        var (ma, ten) = (args[1].ToUpperInvariant(), ts.GetValueOrDefault("nguoi", ""));
+        var kho = db.ViTri.FirstOrDefault(v => v.Ma.ToUpper() == ma && v.Loai == ViTri.CacLoai.KHO) ?? throw new LoiNghiepVu($"Không có kho mã {args[1]}.");
+        var nd = db.NguoiDung.FirstOrDefault(x => x.Username == ten && x.IsActive) ?? throw new LoiNghiepVu($"Không có người dùng {ten}.");
+        object? duLieu;
+        try { duLieu = ChuanHoaJson.Doc(File.ReadAllText(args[2])); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException) { throw new LoiNghiepVu($"Không đọc được tệp: {e.Message}"); }
+        if (ts.ContainsKey("kiem-tra")) { if (QuanLyKho.KiemTraSoDo(db, kho, duLieu) is { Count: > 0 } loi) throw new LoiNghiepVu(loi); }
+        else QuanLyKho.LuuSoDo(db, kho.Id, duLieu, nd);
+        Console.WriteLine(ts.ContainsKey("kiem-tra") ? "Sơ đồ hợp lệ." : $"Đã nạp sơ đồ kho {kho.Ma}.");
         return 0;
     }
 }
