@@ -23,6 +23,7 @@ public sealed class BoLocYeuCau(KhoDb db, BoDungTrang bo, IAntiforgery chongGiaM
         var gui = HttpMethods.IsPost(http.Request.Method);
         IFormCollection? form = null;
         if (gui && http.Request.HasFormContentType) form = await http.Request.ReadFormAsync();
+        else if (gui && !await DocThan(http)) { c.Result = LoiChung.Trang(413); return; }
 
         db.NguCanh.Ip = http.Connection.RemoteIpAddress is { } ip ? (ip.IsIPv4MappedToIPv6 ? ip.MapToIPv4() : ip).ToString() : null;
         var yc = new YeuCau
@@ -70,6 +71,22 @@ public sealed class BoLocYeuCau(KhoDb db, BoDungTrang bo, IAntiforgery chongGiaM
         }
         db.VaoKho(null);
         if (!hong) yc.Phien.Luu(); // lỗi thì bỏ cả thông báo "đã lưu" đang chờ hiện
+    }
+
+    private const int THAN_TOI_DA = 10 * 1024 * 1024;
+
+    /// <summary>Thân JSON hoặc âm thanh: đọc trước vào bộ nhớ, vì các trang đọc đồng bộ mà IIS và Kestrel chỉ cho đọc bất đồng bộ. False nếu quá dài.</summary>
+    private static async Task<bool> DocThan(HttpContext http)
+    {
+        var (nho, khuc, n) = (new MemoryStream(), new byte[81920], 0);
+        while ((n = await http.Request.Body.ReadAsync(khuc, http.RequestAborted)) > 0)
+        {
+            if (nho.Length + n > THAN_TOI_DA) return false;
+            nho.Write(khuc, 0, n);
+        }
+        nho.Position = 0;
+        http.Request.Body = nho;
+        return true;
     }
 
     private async Task<IActionResult?> TruocKhiVao(YeuCau yc, TrangAttribute trang, System.Reflection.MethodInfo pt, bool gui)

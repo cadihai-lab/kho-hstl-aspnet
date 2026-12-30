@@ -28,15 +28,15 @@ bản trên cùng dữ liệu giả rồi so HTML.
 - Đường dẫn `next` ra trang ngoài bị bỏ qua.
 
 ## Các chặng
-- [ ] **1 Nền**: mô hình 38 bảng, trigger, bộ dựng trang, biểu mẫu, đăng nhập, phân quyền, nhật ký, tra cứu và chi tiết hồ sơ.
+- [x] **1 Nền**: mô hình 38 bảng, trigger, bộ dựng trang, biểu mẫu, đăng nhập, phân quyền, nhật ký, tra cứu và chi tiết hồ sơ.
   Kiểm: `dotnet test`; các ca của `test_nen_tang` (đăng nhập, nhật ký, phạm vi) và `test_tim_kiem` chuyển sang C#.
-- [ ] **2 Chuyển dữ liệu**: lệnh `chuyen-du-lieu` PostgreSQL → SQL Server giữ id; công cụ so trang hai bản.
+- [x] **2 Chuyển dữ liệu**: lệnh `chuyen-du-lieu` PostgreSQL → SQL Server giữ id; công cụ so trang hai bản.
   Kiểm: đếm dòng từng bảng bằng nhau, chuỗi băm nhật ký cũ hợp lệ khi kiểm bằng bản mới.
-- [ ] **3 Bộ cài**: CAI_DAT.bat cài SQL Server Express, .NET, IIS, CSDL, chứng chỉ; kiểm trên Windows sạch ở GitHub Actions; đo tải 100 người.
-- [ ] **4 Tổng quan, người dùng, vai trò, đơn vị, nhật ký, danh mục, kho và sổ kho**
-- [ ] **5 Hồ sơ**: lập, nộp lưu, nhập kho, mẫu M01–M10, nhập Excel, phần không đăng nhập
-- [ ] **6 Khai thác** (M12–M15), **thời hạn, xét hủy** (M16–M18), **kiểm kê, điều chuyển, xóa dữ liệu**
-- [ ] **7 Thống kê, trợ lý, hướng dẫn, thực hành, sao lưu**
-- [ ] **8 So toàn bộ trang theo từng vai trò, rà soát mã, bộ cài cuối**
+- [x] **3 Bộ cài**: CAI_DAT.bat cài SQL Server Express, .NET, IIS, CSDL, chứng chỉ; kiểm trên Windows sạch ở GitHub Actions; đo tải 100 người.
+- [x] **4 Tổng quan, người dùng, vai trò, đơn vị, nhật ký, danh mục, kho và sổ kho**
+- [x] **5 Hồ sơ**: lập, nộp lưu, nhập kho, mẫu M01–M10, nhập Excel, phần không đăng nhập
+- [x] **6 Khai thác** (M12–M15), **thời hạn, xét hủy** (M16–M18), **kiểm kê, điều chuyển, xóa dữ liệu**
+- [x] **7 Thống kê, trợ lý, hướng dẫn, thực hành, sao lưu**
+- [x] **8 So toàn bộ trang theo từng vai trò, rà soát mã, bộ cài cuối**
 
 Mỗi chặng: viết kiểm thử (chuyển từ bản cũ) → chạy thấy hỏng → viết mã → chạy đạt → so trang → commit.

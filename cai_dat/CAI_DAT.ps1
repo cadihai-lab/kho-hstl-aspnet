@@ -143,7 +143,8 @@ Set-Service $dichVu -StartupType Automatic
 Start-Service $dichVu
 
 # ---------- Sao lưu trước khi cập nhật ----------
-if (-not $CaiMoi) {
+if ($CaiMoi) { Dung-Web } # lần cài trước dở dang có thể đang chạy chương trình chưa có cấu hình
+else {
     # Dừng trước rồi mới sao lưu: không có gì nhập vào giữa lúc sao lưu và lúc thay chương trình.
     Buoc "Dừng chương trình web"
     Dung-Web

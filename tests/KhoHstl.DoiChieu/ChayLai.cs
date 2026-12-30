@@ -66,6 +66,18 @@ public sealed class ChayLai
         }
     }
 
+    private sealed class ChiDocBatDongBo(byte[] b) : MemoryStream(b)
+    {
+        private readonly MemoryStream _trong = new(b);
+        private static InvalidOperationException Loi() => new("Đọc thân yêu cầu đồng bộ: IIS từ chối");
+        public override int Read(byte[] buffer, int offset, int count) => throw Loi();
+        public override int Read(Span<byte> buffer) => throw Loi();
+        public override int ReadByte() => throw Loi();
+        public override void CopyTo(Stream destination, int bufferSize) => throw Loi();
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken c) => Task.FromResult(_trong.Read(buffer, offset, count));
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken c = default) => new(_trong.Read(buffer.Span));
+    }
+
     private sealed class ChoQua : IAntiforgery
     {
         public static bool Kiem;
@@ -178,7 +190,7 @@ public sealed class ChayLai
             r.QueryString = thamSo is { Length: > 0 } ? new("?" + thamSo) : default;
             if (y.GetProperty("kieu").GetString() is { Length: > 0 } k) r.ContentType = k;
             foreach (var h in y.GetProperty("dau").EnumerateObject()) r.Headers[h.Name[5..].Replace('_', '-')] = h.Value.GetString();
-            r.Body = new MemoryStream(than);
+            r.Body = new ChiDocBatDongBo(than); // như IIS và Kestrel: đọc đồng bộ là lỗi
             r.ContentLength = than.Length;
             r.Headers.Cookie = ma is null ? "" : $"{Phien.TEN_COOKIE}={ma}";
             c.Connection.RemoteIpAddress = IPAddress.TryParse(y.GetProperty("ip").GetString(), out var ip) ? ip : null;
