@@ -3,6 +3,7 @@
     <Project Path="src/KhoHstl.Web/KhoHstl.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/KhoHstl.DoiChieu/KhoHstl.DoiChieu.csproj" />
     <Project Path="tests/KhoHstl.Tests/KhoHstl.Tests.csproj" />
   </Folder>
 </Solution>

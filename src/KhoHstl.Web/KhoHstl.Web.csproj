@@ -18,12 +18,14 @@
     </PackageReference>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Proxies" Version="10.0.*" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.*" />
+    <PackageReference Include="Npgsql" Version="10.0.*" />
   </ItemGroup>
 
   <ItemGroup>
     <Using Include="KhoHstl.NenTang" />
     <Content Remove="NoiDung/**" />
     <InternalsVisibleTo Include="KhoHstl.Tests" />
+    <InternalsVisibleTo Include="KhoHstl.DoiChieu" />
     <EmbeddedResource Include="GiaoDien/duong_dan.json" LogicalName="KhoHstl.duong_dan.json" />
     <EmbeddedResource Include="NghiepVu/mat_khau_pho_bien.txt.gz" LogicalName="KhoHstl.mat_khau_pho_bien.txt.gz" />
     <EmbeddedResource Include="DuLieu/BaoVe.sql" LogicalName="KhoHstl.BaoVe.sql" />

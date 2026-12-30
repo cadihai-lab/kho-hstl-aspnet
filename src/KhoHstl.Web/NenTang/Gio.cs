@@ -6,7 +6,10 @@ public static class Gio
     // Tự đặt UTC+7 thay vì tra "Asia/Ho_Chi_Minh": Windows Server 2019 không có bảng tên múi giờ kiểu này.
     public static readonly TimeZoneInfo VietNam = TimeZoneInfo.CreateCustomTimeZone("VN", TimeSpan.FromHours(7), "Việt Nam", "Việt Nam");
 
-    public static DateTime BayGio() => CatMicro(DateTime.UtcNow);
+    /// <summary>Đồng hồ thay thế khi kiểm thử; bình thường để trống.</summary>
+    internal static Func<DateTime>? DongHo { get; set; }
+
+    public static DateTime BayGio() => CatMicro(DongHo?.Invoke() ?? DateTime.UtcNow);
 
     public static DateTime CatMicro(DateTime d) => new(d.Ticks - d.Ticks % 10, DateTimeKind.Utc);
 

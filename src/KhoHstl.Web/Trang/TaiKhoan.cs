@@ -42,8 +42,8 @@ public sealed class TaiKhoan : TrangWeb
         var form = new BieuDoiMatKhau(Nd, Gui);
         if (!form.HopLe()) return Ve("tai_khoan/doi_mat_khau.html", new() { ["form"] = form });
         Nd.Password = MatKhau.TaoBam(form.Chu("new_password1"));
-        Nd.BatBuocDoiMatKhau = false;
         Db.SaveChanges();
+        Db.NguoiDung.Where(x => x.Id == Nd.Id).ExecuteUpdate(s => s.SetProperty(x => x.BatBuocDoiMatKhau, false)); // đã có dòng "Đổi mật khẩu"
         Phien.XoaPhienKhac(Db, Nd.Id, Yc.Phien);
         Ghi(HD.DOI_MAT_KHAU);
         BaoXong("Đã đổi mật khẩu.");
@@ -165,7 +165,7 @@ public sealed class TaiKhoan : TrangWeb
     }
 
     [Trang("vai_tro_ds"), Quyen(QLVT)]
-    public IActionResult VaiTroDs() => Ve("tai_khoan/vai_tro_ds.html", new() { ["vai_tro"] = Db.VaiTro.Include(v => v.DsQuyen.OrderBy(q => q.Ma)).ThuTuMacDinh().ToList() });
+    public IActionResult VaiTroDs() => Ve("tai_khoan/vai_tro_ds.html", new() { ["vai_tro"] = Db.VaiTro.AsNoTracking().Include(v => v.DsQuyen.OrderBy(q => q.Nhom).ThenBy(q => q.Ma)).ThuTuMacDinh().ToList() });
 
     [Trang("vai_tro_sua"), Quyen(QLVT)]
     public IActionResult VaiTroSua([FromRoute] long pk)

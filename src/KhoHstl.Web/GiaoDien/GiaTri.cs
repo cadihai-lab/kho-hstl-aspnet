@@ -33,6 +33,8 @@ public static class GiaTri
         switch (o)
         {
             case null: thay = false; return null;
+            case NhatKyHeThong nk when ten is "du_lieu_truoc" or "du_lieu_sau":
+                return ChuanHoaJson.Doc(ten == "du_lieu_sau" ? nk.DuLieuSau : nk.DuLieuTruoc);
             case IDictionary<string, object?> d:
                 if (d.TryGetValue(ten, out var v)) return v is Delegate f ? f.DynamicInvoke() : v;
                 if (ten == "items") return d.Select(x => (object?)(x.Key, x.Value)).ToList();

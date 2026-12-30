@@ -36,8 +36,11 @@ public static partial class DuongDan
     [GeneratedRegex("<(int|str|slug|uuid):([a-z_]+)>")]
     private static partial Regex Bien();
 
-    private static readonly Lazy<List<Regex>> MauKhop = new(() => [.. Bang.Values.Select(m => new Regex("^" + string.Concat(Regex.Split(m, "(<[a-z]+:[a-z_]+>)").Select(p =>
-        p.StartsWith("<int") ? "[0-9]+" : p.StartsWith("<slug") ? "[-a-zA-Z0-9_]+" : p.StartsWith('<') ? "[^/]+" : Regex.Escape(p))) + "$"))]);
+    private static readonly Lazy<List<(string Ten, Regex Mau)>> MauKhop = new(() => [.. Bang.Select(x => (x.Key, new Regex("^" + string.Concat(Regex.Split(x.Value, "(<[a-z]+:[a-z_]+>)").Select(p =>
+        p.StartsWith("<int") ? "[0-9]+" : p.StartsWith("<slug") ? "[-a-zA-Z0-9_]+" : p.StartsWith('<') ? "[^/]+" : Regex.Escape(p))) + "$")))]);
+
+    /// <summary>Tên trang của một địa chỉ; null nếu không có trang nào.</summary>
+    public static string? TimTen(string duongDan) => MauKhop.Value.Find(m => m.Mau.IsMatch(duongDan)).Ten;
 
     /// <summary>Địa chỉ gần nhất phía trên có trong ứng dụng: /xet-huy/1/tep/ → /xet-huy/1/.</summary>
     public static string TrangCha(string duongDan)
@@ -46,7 +49,7 @@ public static partial class DuongDan
         for (; phan.Count > 0; phan.RemoveAt(phan.Count - 1))
         {
             var url = "/" + string.Join('/', phan) + "/";
-            if (MauKhop.Value.Any(m => m.IsMatch(url))) return url;
+            if (TimTen(url) is not null) return url;
         }
         return "/";
     }

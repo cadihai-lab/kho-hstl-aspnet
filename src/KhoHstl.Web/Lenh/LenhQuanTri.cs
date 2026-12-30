@@ -45,6 +45,7 @@ public static class LenhQuanTri
                     Console.WriteLine("Đã tạo hoặc nâng cấp cơ sở dữ liệu.");
                     return 0;
                 case "tao-quan-tri": return TaoQuanTri(db, ts);
+                case "chuyen-du-lieu": return ChuyenDuLieu.Chay(db, ts);
                 case "kiem-tra-nhat-ky":
                     var (hopLe, n, loi) = NhatKy.KiemTraChuoi(db);
                     foreach (var l in loi) Console.WriteLine(l);
