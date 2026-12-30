@@ -100,7 +100,7 @@ $kq = Gui "/tai-khoan/dang-nhap/" @{ username = "nv002"; password = "1" }
 Dat ($kq -like "*doi-mat-khau*") "Tài khoản bản cũ đăng nhập bằng mật khẩu tạm 1, phải đổi ($kq)"
 $kq = Gui "/tai-khoan/doi-mat-khau/" @{ old_password = "1"; new_password1 = "Kho-Thu-Nghiem-2026"; new_password2 = "Kho-Thu-Nghiem-2026" }
 $kq = Mo "/ho-so/?q=chung+tu"
-Dat ($kq -like "200*" -and $script:Than -match "Chứng từ kế toán ngày") "Tìm không dấu ra hồ sơ của bản cũ ($kq)"
+Dat ($kq -like "200*" -and ($script:Than -replace "</?mark[^>]*>", "") -match "Chứng từ kế toán ngày") "Tìm không dấu ra hồ sơ của bản cũ ($kq)"
 $csrf = [regex]::Match($script:Than, 'data-csrf="([^"]+)"').Groups[1].Value
 [IO.File]::WriteAllText("$env:TEMP\cau.json", '{"cau": "co bao nhieu ho so"}')
 $kq = Mo "/tro-ly/hoi/" @("-H", "X-CSRFToken: $csrf", "-H", "Content-Type: application/json", "--data-binary", "@$env:TEMP\cau.json")
