@@ -120,6 +120,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $n = $env:GITHUB_RUN_NUMBER
-          $thu = if ($env:GITHUB_REF -eq "refs/heads/main") { @() } else { @("--prerelease") }
+          $thu = @(if ($env:GITHUB_REF -ne "refs/heads/main") { "--prerelease" })
           gh release create "ban-$n" (Get-ChildItem phat_hanh\*.zip).FullName --title "Bản $n ($((Get-Date).ToUniversalTime().AddHours(7).ToString('dd/MM/yyyy')))" --notes-file cai_dat\HUONG_DAN.txt --target $env:GITHUB_SHA @thu
           if ($LASTEXITCODE) { throw "Không tạo được bản phát hành" }

@@ -66,16 +66,23 @@ public sealed class ChayLai
         }
     }
 
-    private sealed class ChiDocBatDongBo(byte[] b) : MemoryStream(b)
+    /// <summary>Thân yêu cầu như trên IIS: chỉ đọc bất đồng bộ, không tua lại được.</summary>
+    private sealed class ChiDocBatDongBo(byte[] b) : Stream
     {
         private readonly MemoryStream _trong = new(b);
         private static InvalidOperationException Loi() => new("Đọc thân yêu cầu đồng bộ: IIS từ chối");
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
         public override int Read(byte[] buffer, int offset, int count) => throw Loi();
-        public override int Read(Span<byte> buffer) => throw Loi();
-        public override int ReadByte() => throw Loi();
-        public override void CopyTo(Stream destination, int bufferSize) => throw Loi();
         public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken c) => Task.FromResult(_trong.Read(buffer, offset, count));
         public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken c = default) => new(_trong.Read(buffer.Span));
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override void Flush() { }
     }
 
     private sealed class ChoQua : IAntiforgery
