@@ -153,6 +153,18 @@ public sealed class ChayLai
         var duong = y.GetProperty("duong_dan").GetString()!;
         trang = GiaoDien.DuongDan.TimTen(duong);
         var than = y.GetProperty("than").GetString() is { } t ? Kho(t) : [];
+        // Trợ lý: bộ nhận giọng nói giả như bản cũ khi ghi lại; mã xác nhận xếp hồ sơ của bản cũ đổi sang mã của bản mới.
+        var pt = y.GetProperty("phep_thu").GetString()!;
+        KhoHstl.TroLy.Giong.SanSang = () => pt.EndsWith("NgheTest.test_nhan_dang");
+        KhoHstl.TroLy.Giong.NhanDang = _ => "hồ sơ năm hai nghìn mười ba";
+        if (y.GetProperty("stt").GetInt32() == 1) KhoHstl.TroLy.GioiHan.Xoa();
+        if (duong == "/tro-ly/xep/" && Regex.Match(Encoding.UTF8.GetString(than), "\"ma\": \"([A-Za-z0-9_-]+):([A-Za-z0-9]+):[A-Za-z0-9_-]{20,}\"") is { Success: true } mx)
+        {
+            var g = mx.Groups[1].Value;
+            using var nd = JsonDocument.Parse(Convert.FromBase64String(g.Replace('-', '+').Replace('_', '/').PadRight((g.Length + 3) / 4 * 4, '=')));
+            var e = nd.RootElement;
+            than = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { ma = KhoHstl.Trang.TroLyTrang.TaoMa(_may.Services, new(e.GetProperty("u").GetInt64(), e.GetProperty("h").GetInt64(), e.GetProperty("k").GetString()!, e.GetProperty("n").GetInt64(), luc)) }));
+        }
         var ctx = _may.SendAsync(c =>
         {
             var r = c.Request;
@@ -215,7 +227,8 @@ public sealed class ChayLai
         }
         if (loaiCu.StartsWith("application/json"))
         {
-            var (a, b) = (ChuanHoaJson.Ghi(ChuanHoaJson.Doc(Encoding.UTF8.GetString(cu))), ChuanHoaJson.Ghi(ChuanHoaJson.Doc(Encoding.UTF8.GetString(moi))));
+            static string J(byte[] x) => Regex.Replace(ChuanHoaJson.Ghi(ChuanHoaJson.Doc(Encoding.UTF8.GetString(x))), "\"xac_nhan\":\\s*\"[^\"]+\"", "\"xac_nhan\":\"MA\"");
+            var (a, b) = (J(cu), J(moi));
             return a == b ? [] : ChuanHoa.Khac([.. Regex.Split(a, "(?<=,)")], [.. Regex.Split(b, "(?<=,)")]);
         }
         if (loaiCu.Contains("spreadsheet")) return ChuanHoa.Khac(BangTinh.Doc(cu), BangTinh.Doc(moi));
@@ -376,12 +389,14 @@ public sealed class ChayLai
                 if (cu[k][c] is Guid && moi[k][c] is Guid && c == "ma_xac_minh" || c == "ma_sua_bam" && moi[k][c] is string { Length: 64 }) continue; // mã ngẫu nhiên
                 var (x, y) = (cu[k][c], moi[k][c]);
                 if (Equals(x, y) || x is DateTime dx && y is DateTime dy && Math.Abs((dx - dy).TotalSeconds) < 5) continue;
-                if (x is string sx && y is string sy && BoGio(sx) == BoGio(sy)) continue;
+                if (x is string sx && y is string sy && BoGio(BoDuoiTep(sx)) == BoGio(BoDuoiTep(sy))) continue;
                 yield return $"  {t}#{k}.{c}: cũ {Ngan(x)} ≠ mới {Ngan(y)}";
             }
     }
 
     private static string BoMa(string s) => Regex.Replace(s, "/lap-ho-so/[A-Za-z0-9_-]{32}/", "/lap-ho-so/MA/");
+    /// <summary>Tệp trùng tên được thêm đuôi ngẫu nhiên 7 ký tự.</summary>
+    private static string BoDuoiTep(string s) => Regex.Replace(s, @"_[A-Za-z0-9]{7}(?=\.[a-z]{3,4}\b)", "");
     private static string BoGio(string s) => Regex.Replace(s, @"\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(\.\d+)?(\+00:00|\+07:00|Z)?", "GIO");
     private static string Ngan(object? v) => v is null ? "null" : v.ToString() is { Length: > 300 } s ? s[..300] + "…" : v.ToString()!;
     private static string Gon(Dictionary<string, object?> d) => Ngan(string.Join(", ", d.Where(x => x.Value is not (null or "") && !BoCot.Contains(x.Key)).Select(x => $"{x.Key}={x.Value}")));

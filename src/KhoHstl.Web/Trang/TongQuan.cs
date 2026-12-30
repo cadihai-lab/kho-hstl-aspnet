@@ -22,29 +22,14 @@ public static class NoiDung
     public static Dictionary<string, object?> ThucHanh => _thucHanh.Value;
 }
 
-/// <summary>
-/// Trang đầu sau khi đăng nhập, trang chung của mạng nội bộ, hướng dẫn. Mọi con số đều lấy trong phạm vi người dùng được xem, dùng lại đúng
-/// các hàm lọc phạm vi của từng phân hệ, nên trang Tổng quan không cho thấy nhiều hơn những gì mở được ở danh sách tương ứng.
-/// </summary>
-public sealed class TongQuanTrang : TrangHoSoChung
+/// <summary>Số liệu và việc cần xử lý trong phạm vi người dùng; trang Tổng quan và Trợ lý lưu trữ dùng chung.</summary>
+public abstract class TrangTongQuanChung : TrangHoSoChung
 {
-    private sealed record The(string Ten, int So, string Url, string Kieu, string Bt, string Phu);
-    private sealed record Viec(string Ten, int So, string Url, string Muc = "thuong");
-    private const string DANG_CHO_DUNG = "Tài liệu đang cho sử dụng";
+    protected sealed record The(string Ten, int So, string Url, string Kieu, string Bt, string Phu);
+    protected sealed record Viec(string Ten, int So, string Url, string Muc = "thuong");
+    protected const string DANG_CHO_DUNG = "Tài liệu đang cho sử dụng";
 
-    /// <summary>Chưa đăng nhập: trong mạng nội bộ thì trang chung (việc ai cũng làm được, người dùng yêu cầu 05/12/2026); ngoài thì về trang đăng nhập.</summary>
-    [Trang("trang_chu", Khach = true)]
-    public IActionResult TrangChu()
-    {
-        if (NdHoacKhach is null)
-            return MangNoiBo.Co(Db.NguCanh.Ip)
-                ? Ve("trang_chung.html", new() { ["kich_ban_cong_khai"] = new[] { "cong_khai_phieu", "cong_khai_lap_ho_so" }.ToDictionary(m => m, m => NoiDung.ThucHanh[m]) })
-                : Yc.VeDangNhap();
-        var (the, viec) = ChiSo();
-        return Ve("trang_chu.html", new() { ["phan_cong"] = Db.PhanCongHieuLuc(Nd), ["the_so"] = the, ["viec"] = viec, ["so_viec"] = viec.Count(v => v.So > 0 && v.Ten != DANG_CHO_DUNG), ["bd"] = BieuDoHoSo() });
-    }
-
-    private (List<The> The, List<Viec> Viec) ChiSo()
+    protected (List<The> The, List<Viec> Viec) ChiSo()
     {
         var (the, viec, ds, nopLuu) = (new List<The>(), new List<Viec>(), Url_("ho_so_ds"), Url_("dot_nop_luu_ds"));
         if (Db.CoTheXem(Nd))
@@ -81,6 +66,26 @@ public sealed class TongQuanTrang : TrangHoSoChung
         if (Db.ThanhVienHoiDong.ThamGia(Nd.Id).Count(t => t.Dot.TrangThai == DotXetHuy.CacTrangThai.HOI_DONG && t.GuiLuc == null) is > 0 and var cho)
             viec.Add(new("Danh mục xét hủy chờ ý kiến của bạn (thành viên Hội đồng)", cho, Url_("hoi_dong_xet_huy_ds")));
         return (the, viec);
+    }
+}
+
+/// <summary>
+/// Trang đầu sau khi đăng nhập, trang chung của mạng nội bộ, hướng dẫn. Mọi con số đều lấy trong phạm vi người dùng được xem, dùng lại đúng
+/// các hàm lọc phạm vi của từng phân hệ, nên trang Tổng quan không cho thấy nhiều hơn những gì mở được ở danh sách tương ứng.
+/// </summary>
+public sealed class TongQuanTrang : TrangTongQuanChung
+{
+
+    /// <summary>Chưa đăng nhập: trong mạng nội bộ thì trang chung (việc ai cũng làm được, người dùng yêu cầu 05/12/2026); ngoài thì về trang đăng nhập.</summary>
+    [Trang("trang_chu", Khach = true)]
+    public IActionResult TrangChu()
+    {
+        if (NdHoacKhach is null)
+            return MangNoiBo.Co(Db.NguCanh.Ip)
+                ? Ve("trang_chung.html", new() { ["kich_ban_cong_khai"] = new[] { "cong_khai_phieu", "cong_khai_lap_ho_so" }.ToDictionary(m => m, m => NoiDung.ThucHanh[m]) })
+                : Yc.VeDangNhap();
+        var (the, viec) = ChiSo();
+        return Ve("trang_chu.html", new() { ["phan_cong"] = Db.PhanCongHieuLuc(Nd), ["the_so"] = the, ["viec"] = viec, ["so_viec"] = viec.Count(v => v.So > 0 && v.Ten != DANG_CHO_DUNG), ["bd"] = BieuDoHoSo() });
     }
 
     /// <summary>Hồ sơ đang quản lý theo đơn vị, theo năm kết thúc, cơ cấu thời hạn; null nếu không xem được hồ sơ nào.</summary>

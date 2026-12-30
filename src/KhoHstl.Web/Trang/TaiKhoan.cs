@@ -31,7 +31,11 @@ public sealed class TaiKhoan : TrangWeb
     [Trang("dang_xuat", Khach = true, ChiGui = true)]
     public IActionResult DangXuat()
     {
-        if (NdHoacKhach is { } nd) Db.Ghi(HD.DANG_XUAT, nd);
+        if (NdHoacKhach is { } nd)
+        {
+            KhoThu.XoaKho(Db, nd.Id);
+            Db.Ghi(HD.DANG_XUAT, nd);
+        }
         Yc.Phien.DangXuat();
         return Chuyen("dang_nhap");
     }

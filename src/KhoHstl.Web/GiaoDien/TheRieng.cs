@@ -34,7 +34,7 @@ public static partial class TheRieng
         bo.BoLoc["to_dam"] = (v, t) => TimKiem.ToDam(GiaTri.Dung(v) ? GiaTri.Chu(v) : "", GiaTri.DuyetQua(t).Select(GiaTri.Chu));
         bo.The["cac_cap_noi_dat"] = CacCapNoiDat;
         bo.The["nut_xoa"] = NutXoa;
-        bo.The["nghe_duoc"] = (_, _) => false;
+        bo.The["nghe_duoc"] = (_, _) => TroLy.Giong.SanSang();
         return bo;
     }
 
