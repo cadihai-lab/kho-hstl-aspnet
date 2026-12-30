@@ -122,32 +122,36 @@ public sealed class BieuTaoNguoiDung : BieuNguoiDung
 {
     public BieuTaoNguoiDung(KhoDb db, DuLieuGui? d, IQueryable<DonVi> dv) : base(db, d, new NguoiDung(), dv)
     {
-        Them("mat_khau", new OChu { Label = "Mật khẩu tạm", Kieu = "password", CatTrang = false, HelpText = "Người dùng phải đổi mật khẩu ở lần đăng nhập đầu tiên." });
+        Them("mat_khau", new OChu { Label = "Mật khẩu tạm", Kieu = "password", CatTrang = false, Required = !BieuMatKhauTam.CoSan, HelpText = BieuMatKhauTam.GoiY + "Người dùng phải đổi mật khẩu ở lần đăng nhập đầu tiên." });
         GanLop();
     }
 
     protected override object? SachO(string ten, object? v)
     {
         if (ten != "mat_khau") return base.SachO(ten, v);
-        return KiemMatKhau.Loi((string)v!, new NguoiDung { Username = Chu("username"), HoTen = Chu("ho_ten") }) is { Count: > 0 } loi ? throw new LoiO([.. loi]) : v;
+        return KiemMatKhau.LoiTam((string)v!, new NguoiDung { Username = Chu("username"), HoTen = Chu("ho_ten") }) is { Count: > 0 } loi ? throw new LoiO([.. loi]) : v;
     }
 }
 
 public sealed class BieuMatKhauTam : Bieu
 {
+    internal static bool CoSan => CauHinh.Chung.MAT_KHAU_TAM != "";
+    internal static string GoiY => CoSan ? $"Bỏ trống thì mật khẩu tạm là {CauHinh.Chung.MAT_KHAU_TAM}. " : "";
     private readonly NguoiDung _nd;
+    public string MatKhauMoi => KiemMatKhau.Tam(Chu("mat_khau"));
+
     public BieuMatKhauTam(NguoiDung nd, DuLieuGui? d = null) : base(d)
     {
         _nd = nd;
-        Them("mat_khau", new OChu { Label = "Mật khẩu tạm", Kieu = "password", CatTrang = false });
-        Them("nhap_lai", new OChu { Label = "Nhập lại mật khẩu tạm", Kieu = "password", CatTrang = false });
+        Them("mat_khau", new OChu { Label = "Mật khẩu tạm", Kieu = "password", CatTrang = false, Required = !CoSan, HelpText = GoiY.Trim() });
+        Them("nhap_lai", new OChu { Label = "Nhập lại mật khẩu tạm", Kieu = "password", CatTrang = false, Required = !CoSan });
         GanLop();
     }
 
     protected override void SachChung()
     {
         if (Lay<string>("mat_khau") != Lay<string>("nhap_lai")) throw new LoiO("Hai lần nhập mật khẩu không khớp.");
-        if (Chu("mat_khau") is { Length: > 0 } mk && KiemMatKhau.Loi(mk, _nd) is { Count: > 0 } loi) throw new LoiO([.. loi]);
+        if (!CoLoi("mat_khau") && KiemMatKhau.LoiTam(Chu("mat_khau"), _nd) is { Count: > 0 } loi) throw new LoiO([.. loi]);
     }
 }
 

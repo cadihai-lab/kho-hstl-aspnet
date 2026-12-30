@@ -71,7 +71,7 @@ public static class LenhQuanTri
         var tam = mk != "";
         if (!tam) { Console.Write("Mật khẩu: "); mk = Console.ReadLine() ?? ""; }
         var nd = new NguoiDung { Username = ten, HoTen = Can("ho-ten"), BatBuocDoiMatKhau = tam };
-        if (KiemMatKhau.Loi(mk, nd) is { Count: > 0 } loi) throw new LoiNghiepVu(string.Join(' ', loi));
+        if ((tam ? KiemMatKhau.LoiTam(mk, nd) : KiemMatKhau.Loi(mk, nd)) is { Count: > 0 } loi) throw new LoiNghiepVu(string.Join(' ', loi));
         nd.Password = MatKhau.TaoBam(mk);
         db.TronVen(() =>
         {

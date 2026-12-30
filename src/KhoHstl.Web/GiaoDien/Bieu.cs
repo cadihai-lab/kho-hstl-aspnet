@@ -135,6 +135,7 @@ public class Bieu(DuLieuGui? duLieu = null, string tienTo = "") : IEnumerable<O>
     public DateOnly? Ngay(string ten) => DaSach.GetValueOrDefault(ten) is DateOnly d ? d : null;
     public bool Co(string ten) => DaSach.GetValueOrDefault(ten) is true;
 
+    public bool DaDoi(string ten) => duLieu is not null && this[ten].DaDoi(duLieu);
     public HashSet<string> CacODaDoi => duLieu is null ? [] : [.. _o.Where(o => o.DaDoi(duLieu)).Select(o => o.Ten)];
 }
 
@@ -177,6 +178,7 @@ public class BieuMoHinh<T> : Bieu where T : class, IThucThe
     public T Instance => DoiTuong;
     public bool LaMoi { get; }
     private readonly HashSet<string> _truong;
+    private readonly Dictionary<PropertyInfo, object> _tep = [];
 
     public BieuMoHinh(KhoDb db, DuLieuGui? duLieu, T doiTuong, string[] truong, string tienTo = "") : base(duLieu, tienTo)
     {
@@ -272,7 +274,7 @@ public class BieuMoHinh<T> : Bieu where T : class, IThucThe
             return;
         }
         var k = Nullable.GetUnderlyingType(pi.PropertyType) ?? pi.PropertyType;
-        if (v is IFormFile || ReferenceEquals(v, OTep.XOA)) return; // tệp: nơi gọi tự lưu (xem TepLuu)
+        if (v is IFormFile || ReferenceEquals(v, OTep.XOA)) { _tep[pi] = v; return; } // chỉ ghi ra đĩa khi biểu mẫu hợp lệ
         if (v is long n && k == typeof(int)) v = checked((int)n);
         if (v is null && pi.PropertyType == typeof(string) && new NullabilityInfoContext().Create(pi).WriteState != NullabilityState.Nullable) v = "";
         pi.SetValue(DoiTuong, v);
@@ -321,9 +323,18 @@ public class BieuMoHinh<T> : Bieu where T : class, IThucThe
             System.Linq.Expressions.Expression.Property(x, ten), System.Linq.Expressions.Expression.Constant(id)), x);
     }
 
+    /// <summary>Ghi các tệp gửi lên ra đĩa, gán đường dẫn vào dòng. Luu() tự gọi; nơi tự lưu dòng thì gọi trước khi lưu.</summary>
+    public T GanTep()
+    {
+        foreach (var (pi, v) in _tep) pi.SetValue(DoiTuong, v is IFormFile f ? TepLuu.Luu(f, $"{typeof(T).Name}.{pi.Name}") : "");
+        _tep.Clear();
+        return DoiTuong;
+    }
+
     /// <summary>Lưu dòng đã hợp lệ (thêm mới hoặc sửa).</summary>
     public virtual T Luu()
     {
+        GanTep();
         if (Db.Entry(DoiTuong).State == EntityState.Detached) Db.Add(DoiTuong);
         Db.SaveChanges();
         return DoiTuong;

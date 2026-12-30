@@ -45,8 +45,8 @@ public sealed class ChayLai
         }
         _ketNoi = Environment.GetEnvironmentVariable("KHO_THU_KET_NOI") ?? throw new InvalidOperationException("Thiếu KHO_THU_KET_NOI");
         if (_soPhan > 1) _ketNoi = Regex.Replace(_ketNoi, "Database=([^;]+)", $"Database=$1_{_phan}");
-        CauHinh.Chung = new CauHinh { KET_NOI = _ketNoi, THU_MUC_KHOA = Path.GetTempPath() + "khoa-thu", THU_MUC_TEP = Path.Combine(Path.GetTempPath(), "tep-thu-" + _phan) };
-        foreach (var t in new[] { "KET_NOI", "THU_MUC_KHOA", "THU_MUC_TEP" }) Environment.SetEnvironmentVariable("KhoHstl__" + t, (string)typeof(CauHinh).GetProperty(t)!.GetValue(CauHinh.Chung)!);
+        CauHinh.Chung = new CauHinh { MAT_KHAU_TAM = "", KET_NOI = _ketNoi, THU_MUC_KHOA = Path.GetTempPath() + "khoa-thu", THU_MUC_TEP = Path.Combine(Path.GetTempPath(), "tep-thu-" + _phan) };
+        foreach (var t in new[] { "KET_NOI", "THU_MUC_KHOA", "THU_MUC_TEP", "MAT_KHAU_TAM" }) Environment.SetEnvironmentVariable("KhoHstl__" + t, (string)typeof(CauHinh).GetProperty(t)!.GetValue(CauHinh.Chung)!);
         // Xếp chữ theo mã như CSDL của bộ kiểm thử bản cũ (bản thật xếp theo tiếng Việt).
         using (var db = new KhoDb(KhoDbFactory.CauHinhKetNoi(_ketNoi).AddInterceptors(new DoiBangMa()).Options)) { CaiDatCsdl.NangCap(db); _bang = ChuyenDuLieu.CacBang(db); }
         _sql = new SqlConnection(_ketNoi);

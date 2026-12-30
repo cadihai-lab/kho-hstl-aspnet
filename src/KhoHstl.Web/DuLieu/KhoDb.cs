@@ -69,7 +69,7 @@ public partial class KhoDb(DbContextOptions<KhoDb> o, NguCanh? nguCanh = null) :
         if (ds.Count == 0) return 0;
         foreach (var e in ds) ChuanBi(e);
         ChangeTracker.DetectChanges();
-        var viec = NhatKyTuDong.Chup(this, ds);
+        var viec = _hangLoat ? [] : NhatKyTuDong.Chup(this, ds);
         IDbContextTransaction? gd = null;
         if (viec.Count > 0 && Database.CurrentTransaction is null) gd = Database.BeginTransaction();
         try
@@ -80,6 +80,17 @@ public partial class KhoDb(DbContextOptions<KhoDb> o, NguCanh? nguCanh = null) :
             return n;
         }
         finally { gd?.Dispose(); }
+    }
+
+    private bool _hangLoat;
+
+    /// <summary>Thêm nhiều dòng một lần, không ghi nhật ký từng dòng (nơi gọi ghi một dòng tóm tắt).</summary>
+    public void ThemHangLoat<T>(IEnumerable<T> ds) where T : class
+    {
+        Set<T>().AddRange(ds);
+        _hangLoat = true;
+        try { SaveChanges(); }
+        finally { _hangLoat = false; }
     }
 
     public override Task<int> SaveChangesAsync(bool a, CancellationToken c = default) => Task.FromResult(SaveChanges(a));

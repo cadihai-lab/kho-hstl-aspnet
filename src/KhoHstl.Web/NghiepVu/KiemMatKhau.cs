@@ -20,6 +20,12 @@ public static class KiemMatKhau
     });
 
     /// <summary>Danh sách lỗi; trống là dùng được.</summary>
+    /// <summary>Mật khẩu tạm người quản trị vừa đặt: bỏ trống thì lấy mật khẩu tạm mặc định.</summary>
+    public static string Tam(string go) => go == "" ? CauHinh.Chung.MAT_KHAU_TAM : go;
+
+    /// <summary>Lỗi của mật khẩu tạm: mật khẩu tạm mặc định luôn được nhận, cái khác theo quy tắc chung.</summary>
+    public static List<string> LoiTam(string go, NguoiDung? nd = null) => CauHinh.Chung.MAT_KHAU_TAM is { Length: > 0 } t && Tam(go) == t ? [] : Loi(go, nd);
+
     public static List<string> Loi(string matKhau, NguoiDung? nd = null)
     {
         var ra = new List<string>();

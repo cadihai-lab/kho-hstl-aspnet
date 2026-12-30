@@ -99,6 +99,8 @@ public partial class SoBanGiaoChiaKhoa : ICoKiemTra
 public partial class BangDanhMuc
 {
     public override string ToString() => $"Danh mục theo QĐ {SoQuyetDinh}";
+    /// <summary>Số dòng, trang danh sách tự gán.</summary>
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped] public int SoDong { get; set; }
     public bool SuaDuoc => TrangThai == CacTrangThai.NHAP;
     /// <summary>Id mọi người đã nhập, sửa: không ai trong số này được tự ghi nhận ban hành.</summary>
     public List<long> DsNguoiDaSua

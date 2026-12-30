@@ -70,7 +70,7 @@ public sealed class TaiKhoan : TrangWeb
     {
         var form = new BieuTaoNguoiDung(Db, Gui, Db.DonViTrongPhamVi(Nd, QLND));
         if (!form.HopLe()) return Ve("tai_khoan/nguoi_dung_form.html", new() { ["form"] = form, ["tieu_de"] = "Thêm người dùng" });
-        form.DoiTuong.Password = MatKhau.TaoBam(form.Chu("mat_khau"));
+        form.DoiTuong.Password = MatKhau.TaoBam(KiemMatKhau.Tam(form.Chu("mat_khau")));
         form.DoiTuong.BatBuocDoiMatKhau = true;
         var nd = form.Luu();
         BaoXong($"Đã tạo tài khoản {nd.Username}.");
@@ -125,7 +125,7 @@ public sealed class TaiKhoan : TrangWeb
         var form = new BieuMatKhauTam(nd, Post);
         if (form.HopLe())
         {
-            (nd.Password, nd.BatBuocDoiMatKhau, nd.SoLanDangNhapSai, nd.KhoaDen) = (MatKhau.TaoBam(form.Chu("mat_khau")), true, 0, null);
+            (nd.Password, nd.BatBuocDoiMatKhau, nd.SoLanDangNhapSai, nd.KhoaDen) = (MatKhau.TaoBam(form.MatKhauMoi), true, 0, null);
             Db.SaveChanges();
             Phien.XoaPhienKhac(Db, nd.Id, nd.Id == Nd.Id ? Yc.Phien : null);
             Ghi(HD.DAT_LAI_MAT_KHAU, "tai_khoan.NguoiDung", nd.Id, $"Đặt lại mật khẩu cho {nd.Username}");

@@ -9,6 +9,9 @@ public sealed class CauHinh
     public int PHUT_HET_PHIEN { get; set; } = 30;
     public int SO_LAN_SAI_TOI_DA { get; set; } = 5;
     public int PHUT_KHOA_TAI_KHOAN { get; set; } = 15;
+    /// <summary>Mật khẩu tạm mặc định của tài khoản mới, tài khoản đặt lại và tài khoản chuyển từ bản cũ (chi nhánh chọn 30/12/2026).
+    /// Lần đăng nhập đầu bắt buộc đổi. Để trống: quản trị phải tự đặt mật khẩu tạm theo quy tắc chung.</summary>
+    public string MAT_KHAU_TAM { get; set; } = "1";
     /// <summary>Thời hạn bảo quản có thời hạn: từ 2 đến 70 năm (QĐ 424/QyĐ-HĐTV-VP Điều 9).</summary>
     public int THOI_HAN_NAM_TOI_THIEU { get; set; } = 2;
     public int THOI_HAN_NAM_TOI_DA { get; set; } = 70;

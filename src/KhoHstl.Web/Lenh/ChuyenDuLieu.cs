@@ -9,7 +9,8 @@ using Npgsql;
 namespace KhoHstl.Lenh;
 
 /// <summary>
-/// Chuyển toàn bộ dữ liệu từ bản cũ (PostgreSQL) sang SQL Server: giữ nguyên mã số từng dòng, mật khẩu, nhật ký và chuỗi băm.
+/// Chuyển toàn bộ dữ liệu từ bản cũ (PostgreSQL) sang SQL Server: giữ nguyên mã số từng dòng, nhật ký và chuỗi băm.
+/// Mọi tài khoản nhận mật khẩu tạm mặc định và phải đổi khi đăng nhập (chi nhánh yêu cầu 30/12/2026); --giu-mat-khau thì giữ mật khẩu cũ.
 /// Chỉ đọc ở nguồn. Ở đích chạy trọn trong một giao dịch: có sai lệch nào thì bỏ hết, CSDL đích như trước khi chạy.
 /// </summary>
 public static class ChuyenDuLieu
@@ -70,14 +71,30 @@ public static class ChuyenDuLieu
         }
 
         db.Database.UseTransaction(gd);
+        var datTam = CauHinh.Chung.MAT_KHAU_TAM != "" && !ts.ContainsKey("giu-mat-khau");
+        if (datTam) DatMatKhauTam(db);
         var (hopLe, soDong, loi) = NhatKy.KiemTraChuoi(db);
         db.Database.UseTransaction(null);
         if (!hopLe) throw new LoiNghiepVu($"Nhật ký sau khi chuyển không khớp mã băm ({loi.Count} lỗi). Dòng đầu: {loi[0]}");
         gd.Commit();
         Console.WriteLine($"Đã chuyển {tong:N0} dòng của {bang.Count} bảng. Nhật ký toàn vẹn: {soDong:N0} dòng.");
 
+        if (datTam) Console.WriteLine($"Mật khẩu tạm của mọi tài khoản: {CauHinh.Chung.MAT_KHAU_TAM} (phải đổi khi đăng nhập lần đầu).");
+
         if (ts.TryGetValue("tep-nguon", out var tep)) ChepTep(tep);
         return 0;
+    }
+
+    /// <summary>Đặt mật khẩu tạm và cờ phải đổi cho mọi tài khoản, ghi một dòng nhật ký.</summary>
+    private static void DatMatKhauTam(KhoDb db)
+    {
+        foreach (var id in db.NguoiDung.Select(x => x.Id).ToList())
+        {
+            var bam = MatKhau.TaoBam(CauHinh.Chung.MAT_KHAU_TAM);
+            db.NguoiDung.Where(x => x.Id == id).ExecuteUpdate(s => s.SetProperty(x => x.Password, bam).SetProperty(x => x.BatBuocDoiMatKhau, true)
+                .SetProperty(x => x.SoLanDangNhapSai, 0).SetProperty(x => x.KhoaDen, (DateTime?)null));
+        }
+        db.Ghi(NhatKyHeThong.CacHanhDong.DAT_LAI_MAT_KHAU, moTa: "Chuyển dữ liệu từ bản cũ: đặt mật khẩu tạm cho mọi tài khoản, phải đổi khi đăng nhập");
     }
 
     internal sealed record Cot(string Ten, Type Kieu);
