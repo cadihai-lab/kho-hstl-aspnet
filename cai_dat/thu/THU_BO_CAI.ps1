@@ -31,7 +31,16 @@ $kq = Mo "/tai-khoan/nguoi-dung/?q=quant"; Dat ($script:Than -match "/tai-khoan/
 Mo "/" | Out-Null
 $css = [regex]::Match($script:Than, 'href="(/static/css/app\.css[^"]*)"').Groups[1].Value
 Dat ((Mo $css) -like "200*") "Tệp giao diện $css"
-Write-Host "Nút micro: $($script:Than.Length)"; Mo "/" | Out-Null; Write-Host "Có nút micro: $($script:Than -match 'micro')"
+# Mô hình giọng nói: nạp được và trả lời (âm thanh máy tạo, không phải tiếng người, nên không xét chữ nhận ra).
+Mo "/" | Out-Null
+if (Test-Path "$Goi\giong") {
+    Dat ($script:Than -match 'data-nghe="1"') "Có nút micro"
+    $csrf = [regex]::Match($script:Than, 'data-csrf="([^"]+)"').Groups[1].Value
+    $am = New-Object byte[] 64000; for ($i = 0; $i -lt 32000; $i++) { $m = [BitConverter]::GetBytes([int16](6000 * [math]::Sin($i / 12))); $am[2 * $i] = $m[0]; $am[2 * $i + 1] = $m[1] }
+    [IO.File]::WriteAllBytes("$env:TEMP\am.pcm", $am)
+    $kq = Mo "/tro-ly/nghe/" @("-H", "X-CSRFToken: $csrf", "-H", "Content-Type: application/octet-stream", "--data-binary", "@$env:TEMP\am.pcm")
+    Dat ($kq -like "200*" -and $script:Than -match '"cau"') "Bộ nhận giọng nói chạy được ($kq $($script:Than))"
+}
 
 $ma = & curl.exe -s --ssl-no-revoke --max-time 20 -o NUL -w "%{http_code}" "$L/tai-khoan/dang-nhap/"
 Dat ($ma -eq "200") "Chứng chỉ HTTPS được máy tin ($ma)"

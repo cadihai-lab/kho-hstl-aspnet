@@ -40,6 +40,7 @@ public static class UngDung
             o.Cookie.SameSite = SameSiteMode.Lax;
             o.SuppressXFrameOptionsHeader = true;
         });
+        builder.Logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.Error); // cảnh báo của EF lặp ở mọi lượt mở trang, làm đầy Event Log
         builder.Services.AddControllers(o =>
         {
             o.Filters.Add<BoLocYeuCau>();
