@@ -15,7 +15,7 @@
 <td>{{ h.tu_ho_so }}{% if h.den_ho_so %} – {{ h.den_ho_so }}{% endif %}</td>{% if 'he_thong.xoa_tat_ca' in quyen %}<td class="text-end">{% nut_xoa h request.get_full_path %}</td>{% endif %}</tr>
 {% empty %}<tr><td colspan="6" class="text-muted">Không có hộp.</td></tr>{% endfor %}
 </tbody></table></div>
-{% if co_quyen_hop and trang.object_list %}<button class="btn btn-sm btn-outline-primary">In nhãn M08 các hộp đã chọn</button>{% endif %}
+{% if co_quyen_hop and trang.object_list %}<button class="btn btn-sm btn-outline-primary">In nhãn M08 các hộp đã chọn</button><!--moi--><button class="btn btn-sm btn-outline-primary ms-2" formaction="{% url 'hop_gay' %}" formtarget="_self">In gáy các hộp đã chọn</button><!--/moi-->{% endif %}
 </form>
 {% include "_phan_trang.html" %}
 {% endblock %}

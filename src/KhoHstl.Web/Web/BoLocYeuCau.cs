@@ -48,7 +48,12 @@ public sealed class BoLocYeuCau(KhoDb db, BoDungTrang bo, IAntiforgery chongGiaM
                         db.ChangeTracker.Clear();
                         kq.Result = TrangLoi(yc, kq.Exception);
                     }
-                    else gd.Commit();
+                    else
+                    {
+                        gd.Commit();
+                        if (yc.LaMauIn && yc.ThamSo.Lay("word") == "1" && kq.Result is ContentResult { StatusCode: 200, Content: { } noiDung })
+                            kq.Result = new FileContentResult(In.InWord.Doi(noiDung), TrangWeb.KIEU_WORD) { FileDownloadName = In.InWord.TieuDe(noiDung).Replace('/', '-').Replace("·", "-") + ".docx" };
+                    }
                 }
                 else gd.Commit();
             }
@@ -67,6 +72,7 @@ public sealed class BoLocYeuCau(KhoDb db, BoDungTrang bo, IAntiforgery chongGiaM
         if (yc.NguoiDung is { BatBuocDoiMatKhau: true } && !ChoPhepKhiMatKhauTam.Contains(trang.Ten)) return new RedirectResult(DuongDan.Tao("doi_mat_khau"));
         if (ThucHanh(yc) is { } th) return th;
         if (gui && !await chongGiaMao.IsRequestValidAsync(yc.Http)) return yc.Ve("403_csrf.html", null, 403);
+        if (trang.DangNhapTruoc && yc.NguoiDung is null) return yc.VeDangNhap();
         if (trang.ChiGui && !gui)
         {
             yc.Http.Response.Headers.Allow = "POST";

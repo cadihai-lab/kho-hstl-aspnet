@@ -24,7 +24,7 @@ public static class MaQr
                 (dong, cot) = (y, x);
             }
         var canh = qr.Size + 2 * vien;
-        return new($"<svg viewBox=\"0 0 {canh} {canh}\" class=\"segno\"><path class=\"qrline\" stroke=\"#000\" d=\"{s}\"/></svg>");
+        return new($"<svg viewBox=\"0 0 {canh} {canh}\" class=\"segno\" data-ma=\"{System.Net.WebUtility.HtmlEncode(chu)}\"><path class=\"qrline\" stroke=\"#000\" d=\"{s}\"/></svg>");
     }
 
     /// <summary>Ảnh PNG để chèn vào tệp Word: mỗi ô 8 điểm ảnh, viền trắng 2 ô.</summary>

@@ -2,6 +2,7 @@ using System.Collections;
 using System.Net.Mime;
 using KhoHstl.DuLieu;
 using KhoHstl.GiaoDien;
+using KhoHstl.In;
 using KhoHstl.NghiepVu;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Mvc;
@@ -46,6 +47,31 @@ public abstract class TrangWeb : ControllerBase
     protected bool CoQuyen(string ma, long? donViId) => Db.CoQuyen(NdHoacKhach, ma, donViId);
     protected void Ghi(string hanhDong, string doiTuong = "", object? id = null, string moTa = "", object? truoc = null, object? sau = null) =>
         Db.Ghi(hanhDong, NdHoacKhach, doiTuong: doiTuong, doiTuongId: id, moTa: moTa, truoc: truoc, sau: sau);
+
+    public const string KIEU_WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+    /// <summary>Trang chọn khổ gáy rồi tải tệp Word; dùng chung cho hồ sơ và hộp.</summary>
+    protected IActionResult TrangGay(Gay.Loai loai, List<Gay.Nhan> nhan, IEnumerable<long> ids, long? viTri, string doiTuong, int khongMa = 0)
+    {
+        double Doc(string ten, double macDinh) => LayGet(ten) == "" ? macDinh : double.TryParse(LayGet(ten).Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture, out var x) ? x : 0;
+        static string So(double x) => x.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        var (rong, cao, loi) = (Doc("rong", loai.RongMacDinh), Doc("cao", Gay.CAO_MAC_DINH), "");
+        if (LayGet("tai") != "")
+        {
+            try
+            {
+                var tep = Gay.Tao(nhan, loai, rong, cao);
+                var moTa = $"In gáy {So(rong)} x {So(cao)} cm cho {nhan.Count} {loai.Ten}: " + string.Join(", ", nhan.Select(n => n.Ma));
+                Ghi(HD.IN_NHAN, doiTuong, moTa: moTa.Length > 500 ? moTa[..500] : moTa);
+                return TaiVe(tep, KIEU_WORD, $"Gáy {loai.Ten} {So(rong)} cm.docx");
+            }
+            catch (LoiNghiepVu e) { loi = e.Message; }
+        }
+        return Ve("in_gay.html", new()
+        {
+            ["loai"] = loai.Ten, ["nhan"] = nhan, ["ids"] = ids.ToList(), ["vi_tri"] = viTri, ["khong_ma"] = khongMa, ["loi"] = loi, ["rong"] = So(rong), ["cao"] = So(cao),
+            ["rong_min"] = So(loai.RongToiThieu), ["rong_max"] = So(loai.RongToiDa), ["cao_min"] = So(Gay.CAO_TOI_THIEU), ["cao_max"] = So(Gay.CAO_TOI_DA),
+        });
+    }
 
     /// <summary>Tệp tải về, đặt tên tiếng Việt được.</summary>
     protected FileContentResult TaiVe(byte[] nd, string kieu, string ten) => File(nd, kieu, ten);
@@ -102,7 +128,15 @@ public sealed class YeuCau
 
     private static string MaDauMatKhau(NguoiDung nd) => nd.Password.Length > 12 ? nd.Password[^12..] : "";
 
-    public ContentResult Ve(string mau, Tui? tui, int ma) => new() { Content = VeChuoi(mau, tui), ContentType = "text/html; charset=utf-8", StatusCode = ma };
+    /// <summary>Trang vừa dựng là một mẫu in: thêm ?word=1 vào đường dẫn thì trả về tệp Word cùng nội dung.</summary>
+    public bool LaMauIn { get; private set; }
+
+    public ContentResult Ve(string mau, Tui? tui, int ma)
+    {
+        var s = VeChuoi(mau, tui);
+        if (LaMauIn = In.InWord.LaMauIn(mau)) s = In.InWord.ThemNut(s, Http.Request.PathBase + Http.Request.Path.ToUriComponent() + Http.Request.QueryString.Value);
+        return new() { Content = s, ContentType = "text/html; charset=utf-8", StatusCode = ma };
+    }
 
     public string VeChuoi(string mau, Tui? tui)
     {

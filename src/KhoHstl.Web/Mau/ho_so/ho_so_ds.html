@@ -76,6 +76,7 @@
 <form id="form-lo" class="ds-thanh-chon" method="get" action="{% url 'ho_so_thoi_han_lo' %}" hidden>
   <span class="me-auto"><strong data-so-chon>0</strong> <span class="d-none d-sm-inline">hồ sơ </span>đã chọn</span>
   <button id="nut-sua-da-chon" class="btn btn-sm btn-light" type="submit" title="Có bước xem trước trước khi áp dụng">Sửa thời hạn<span class="d-none d-sm-inline"> các hồ sơ đã chọn</span></button>
+  <!--moi-->{% if in_nhan %}<button class="btn btn-sm btn-light" type="submit" formaction="{% url 'ho_so_gay' %}">In gáy</button>{% endif %}<!--/moi-->
   <button class="btn btn-sm btn-link text-white px-1" type="button" data-bo-chon>Bỏ chọn</button>
 </form>{% endif %}
 {% include "_phan_trang.html" %}

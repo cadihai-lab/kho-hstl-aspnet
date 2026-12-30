@@ -1,5 +1,6 @@
 using KhoHstl.DuLieu;
 using KhoHstl.GiaoDien;
+using KhoHstl.In;
 using KhoHstl.NghiepVu;
 using KhoHstl.Web;
 using Microsoft.AspNetCore.Mvc;
@@ -304,6 +305,26 @@ public sealed class KhoTrang : TrangWeb
             Ghi(HD.IN_NHAN, "kho.Hop", moTa: moTa.Length > 500 ? moTa[..500] : moTa);
         }
         return Ve("kho/nhan_m08.html", new() { ["nhan"] = ds.Select(h => new Tui { ["hop"] = h, ["kho"] = h.ViTri.KhoGoc, ["qr"] = MaQr.Svg(h.Ma, 4) }).ToList() });
+    }
+
+    /// <summary>Gáy dán hộp có mã QR, tải về tệp Word (người dùng yêu cầu 30/12/2026).</summary>
+    [Trang("hop_gay"), Quyen(QK.HOP)]
+    public IActionResult HopGay()
+    {
+        var ids = DsId(Get, 200);
+        var phamVi = Db.ViTriTrongPhamVi(Nd, QK.HOP);
+        var ds = Db.Hop.Include(h => h.ViTri).Include(h => h.DonVi).Where(h => ids.Contains(h.Id) && phamVi.Any(v => v.Id == h.ViTriId)).ThuTuMacDinh().ToList();
+        var chon = ds.Select(h => h.Id).ToList();
+        var nam = Db.HoSo.DangOTrongKho().Where(h => h.HopId != null && chon.Contains(h.HopId.Value) && h.NamKetThuc != null).GroupBy(h => h.HopId!.Value)
+            .Select(g => new { g.Key, Tu = g.Min(h => h.NamKetThuc), Den = g.Max(h => h.NamKetThuc) }).ToDictionary(x => x.Key);
+        return TrangGay(Gay.HOP, ds.ConvertAll(h => new Gay.Nhan(h.Ma, h.LoaiHienThi.ToUpperInvariant() + " SỐ", h.Ma, h.DonVi.Ten,
+        [
+            .. new[]
+            {
+                nam.TryGetValue(h.Id, out var n) ? n.Tu == n.Den ? $"Năm {n.Tu}" : $"Năm {n.Tu} – {n.Den}" : "",
+                h.TuHoSo == "" ? "" : h.DenHoSo == "" || h.DenHoSo == h.TuHoSo ? $"Hồ sơ số {h.TuHoSo}" : $"Từ hồ sơ số {h.TuHoSo} đến số {h.DenHoSo}", $"Nơi đặt: {h.ViTri.Ma}",
+            }.Where(x => x != ""),
+        ])), chon, null, "kho.Hop");
     }
 
     [Trang("ve_so_do"), Quyen(QK.VI_TRI)]

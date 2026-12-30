@@ -12,6 +12,8 @@ public sealed class TrangAttribute(string ten) : Attribute, IRouteTemplateProvid
     public bool Khach { get; init; }
     /// <summary>Chỉ nhận thao tác gửi biểu mẫu (POST).</summary>
     public bool ChiGui { get; init; }
+    /// <summary>Hỏi đăng nhập trước khi báo sai cách gọi (như bản cũ).</summary>
+    public bool DangNhapTruoc { get; init; }
     public string? Template => DuongDan.MauRoute(ten);
     public int? Order => null;
     public string? Name => null;

@@ -1,5 +1,6 @@
 using KhoHstl.DuLieu;
 using KhoHstl.GiaoDien;
+using KhoHstl.In;
 using KhoHstl.NghiepVu;
 using KhoHstl.Web;
 using Microsoft.AspNetCore.Mvc;
@@ -115,6 +116,7 @@ public sealed class HoSoTrang : TrangHoSoChung
         TimKiem.GanVanBanKhop(Db, trang.ObjectList, pt.Chu);
         return Ve("ho_so/ho_so_ds.html", new()
         {
+            ["in_nhan"] = DuocInNhan,
             ["tu_khoa"] = pt.CacChu,
             ["nhan_tim"] = pt.Nhan().Select(n => (n.Nhan, GhepTham(v.Select(x => x.Key == "q" ? new(x.Key, n.ConLai) : x)))).ToList(),
             ["trang"] = trang, ["v"] = new Tui(v.ToDictionary(x => x.Key, x => (object?)x.Value)), ["nang_cao"] = soLoc > 0, ["so_loc_them"] = soLoc,
@@ -126,13 +128,9 @@ public sealed class HoSoTrang : TrangHoSoChung
         });
     }
 
-    /// <summary>Nhãn QR dán trên từng hồ sơ (nội bộ, không phải mẫu của QT 2719). QR chỉ chứa mã hồ sơ (ký hiệu thông tin). Chọn hồ sơ bằng
-    /// ?id=... (nhiều lần) hoặc ?vi_tri=&lt;id&gt; (mọi hồ sơ đang trong kho tại vị trí đó và cấp dưới). Chỉ in được hồ sơ trong phạm vi được xem.</summary>
-    [Trang("ho_so_nhan_qr")]
-    public IActionResult NhanQr()
+    /// <summary>Hồ sơ cần in nhãn, gáy: theo vi_tri=… (mọi hồ sơ đang ở đó) hoặc các id=… đã chọn.</summary>
+    private (List<HoSo> Ds, ViTri? ViTri) ChonHoSo()
     {
-        if (KiemXem() is { } r) return r;
-        if (!DuocInNhan) return TuChoi("Thiếu quyền in nhãn hồ sơ");
         var q = Db.HoSoTrongPhamVi(Nd).Include(h => h.DonVi).Include(h => h.Hop!.ViTri).Include(h => h.ViTri).AsQueryable();
         ViTri? vt = null;
         if (ThamSo.So(Get.Lay("vi_tri")) is { } vtId)
@@ -142,7 +140,34 @@ public sealed class HoSoTrang : TrangHoSoChung
             q = q.DangOTrongKho().Where(h => h.ViTriId != null && ids.Contains(h.ViTriId.Value) || ids.Contains(h.Hop!.ViTriId));
         }
         else { var ids = KhoTrang.DsId(Get, 600); q = q.Where(h => ids.Contains(h.Id)); }
-        var ds = q.OrderBy(h => h.Ma).ThenBy(h => h.Id).Take(1000).ToList();
+        return (q.OrderBy(h => h.Ma).ThenBy(h => h.Id).Take(1000).ToList(), vt);
+    }
+
+    /// <summary>Gáy dán hồ sơ có mã QR, tải về tệp Word (người dùng yêu cầu 30/12/2026).</summary>
+    [Trang("ho_so_gay")]
+    public IActionResult InGay()
+    {
+        if (KiemXem() is { } r) return r;
+        if (!DuocInNhan) return TuChoi("Thiếu quyền in nhãn hồ sơ");
+        var (ds, vt) = ChonHoSo();
+        var nhan = ds.Where(h => h.Ma != "").Select(h => new Gay.Nhan(h.Ma, "", h.Ma, h.SoTapHienThi is { Length: > 0 } t ? $"{h.TieuDe} ({t})" : h.TieuDe,
+        [
+            .. new[]
+            {
+                h.NamKetThuc is { } n ? $"Năm {n}" : "", h.DonVi.Ten, h.CanRaSoat != "" || h.ThoiHanHienThi == "" ? "" : $"Thời hạn: {h.ThoiHanHienThi}", h.MaNoiDat != "" ? $"Nơi đặt: {h.MaNoiDat}" : "",
+            }.Where(x => x != ""),
+        ])).ToList();
+        return TrangGay(Gay.HO_SO, nhan, ds.Select(h => h.Id), vt?.Id, "ho_so.HoSo", ds.Count - nhan.Count);
+    }
+
+    /// <summary>Nhãn QR dán trên từng hồ sơ (nội bộ, không phải mẫu của QT 2719). QR chỉ chứa mã hồ sơ (ký hiệu thông tin). Chọn hồ sơ bằng
+    /// ?id=... (nhiều lần) hoặc ?vi_tri=&lt;id&gt; (mọi hồ sơ đang trong kho tại vị trí đó và cấp dưới). Chỉ in được hồ sơ trong phạm vi được xem.</summary>
+    [Trang("ho_so_nhan_qr")]
+    public IActionResult NhanQr()
+    {
+        if (KiemXem() is { } r) return r;
+        if (!DuocInNhan) return TuChoi("Thiếu quyền in nhãn hồ sơ");
+        var (ds, vt) = ChonHoSo();
         var coMa = ds.FindAll(h => h.Ma != "");
         if (coMa.Count > 0)
         {

@@ -11,7 +11,7 @@
 {% if co_quyen_hop %}
 <div class="d-flex flex-wrap gap-2 my-3">
   <a class="btn btn-sm btn-outline-secondary" href="{% url 'hop_sua' hop.pk %}">Sửa</a>
-  <a class="btn btn-sm btn-outline-primary" target="_blank" href="{% url 'hop_nhan' %}?id={{ hop.pk }}">In nhãn M08</a>
+  <a class="btn btn-sm btn-outline-primary" target="_blank" href="{% url 'hop_nhan' %}?id={{ hop.pk }}">In nhãn M08</a><!--moi--><a class="btn btn-sm btn-outline-primary" href="{% url 'hop_gay' %}?id={{ hop.pk }}">In gáy hộp</a><!--/moi-->
 </div>
 <div class="card mb-3"><div class="card-header">Di chuyển hộp</div><div class="card-body">
 <form method="post" action="{% url 'hop_di_chuyen' hop.pk %}" class="col-md-8">{% include "_form.html" with form=form_di_chuyen %}

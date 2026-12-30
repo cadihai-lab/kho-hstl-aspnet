@@ -26,7 +26,7 @@
   {% if cho_nhap_kho %}<a class="btn btn-sm btn-primary" href="{% url 'nhap_kho_them' %}?tu_dot={{ dot.pk }}">Lập đợt nhập kho cho {{ cho_nhap_kho }} hồ sơ này</a>{% endif %}
   <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'dot_in' dot.pk 'm04' %}">In M04</a>
   <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'dot_in' dot.pk 'm05' %}">In M05</a>
-  {% if in_nhan and ds and dot.trang_thai == 'DA_TIEP_NHAN' %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'ho_so_nhan_qr' %}?{% for h in ds %}id={{ h.pk }}{% if not forloop.last %}&amp;{% endif %}{% endfor %}">In nhãn QR từng hồ sơ, từng tập</a>{% elif in_nhan and ds %}<span class="small text-muted align-self-center">Nhãn QR in sau khi lãnh đạo phê duyệt.</span>{% endif %}
+  {% if in_nhan and ds and dot.trang_thai == 'DA_TIEP_NHAN' %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'ho_so_nhan_qr' %}?{% for h in ds %}id={{ h.pk }}{% if not forloop.last %}&amp;{% endif %}{% endfor %}">In nhãn QR từng hồ sơ, từng tập</a><!--moi--><a class="btn btn-sm btn-outline-secondary" href="{% url 'ho_so_gay' %}?{% for h in ds %}id={{ h.pk }}{% if not forloop.last %}&amp;{% endif %}{% endfor %}">In gáy hồ sơ</a><!--/moi-->{% elif in_nhan and ds %}<span class="small text-muted align-self-center">Nhãn QR in sau khi lãnh đạo phê duyệt.</span>{% endif %}
   {% if dot.ban_quet %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'dot_ban_quet_xem' dot.pk %}">Bản quét đã ký</a>{% endif %}
 </div>
 {% if tiep_nhan %}<details class="mb-3"><summary class="small">Trả lại đơn vị</summary>

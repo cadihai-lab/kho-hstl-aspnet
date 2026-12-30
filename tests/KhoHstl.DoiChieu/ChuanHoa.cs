@@ -15,6 +15,8 @@ public static partial class ChuanHoa
         s = Regex.Replace(s, @"<input type=""hidden"" name=""initial-[^>]*>", "");
         s = Regex.Replace(s, @"(name=""csrfmiddlewaretoken"" value=""|name=""csrf-token"" content=""|data-csrf="")[^""]*", "$1X");
         s = Regex.Replace(s, @"(/static/[^""'?\s]+?)(\.[0-9a-f]{12})?(\.[a-z0-9]+)(\?v=[0-9a-f]+)?(?=[""'\s])", "$1$3");
+        // Phần bản mới có thêm so với bản cũ (tải Word, in gáy).
+        s = Regex.Replace(s, @"<!--moi-->.*?<!--/moi-->| data-ma=""[^""]*""", "", RegexOptions.Singleline);
         s = Regex.Replace(s, @" aria-invalid=""true""| aria-describedby=""[^""]*""", "");
         var ra = new List<string>();
         var vt = 0;

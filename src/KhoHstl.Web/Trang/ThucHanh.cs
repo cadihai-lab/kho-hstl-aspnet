@@ -8,7 +8,7 @@ namespace KhoHstl.Trang;
 /// <summary>Bắt đầu, kết thúc thực hành trên kho thử. Hai trang này luôn chạy ở kho thật (xem BoLocYeuCau).</summary>
 public sealed class ThucHanhTrang : TrangHoSoChung
 {
-    [Trang("thuc_hanh_bat_dau", ChiGui = true)]
+    [Trang("thuc_hanh_bat_dau", ChiGui = true, DangNhapTruoc = true)]
     public IActionResult BatDau([FromRoute] string ma)
     {
         if (!TinhHuong.DS.TryGetValue(ma, out var kb))
@@ -24,7 +24,7 @@ public sealed class ThucHanhTrang : TrangHoSoChung
         return Chuyen(kb.Trang);
     }
 
-    [Trang("thuc_hanh_ket_thuc", ChiGui = true)]
+    [Trang("thuc_hanh_ket_thuc", ChiGui = true, DangNhapTruoc = true)]
     public IActionResult KetThuc()
     {
         var tt = Yc.Phien.Doc<Dictionary<string, string>>(BoLocYeuCau.KHOA_THUC_HANH);

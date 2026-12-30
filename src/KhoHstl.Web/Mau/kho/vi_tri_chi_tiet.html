@@ -13,7 +13,7 @@
 {% if vt.loai == 'KHO' and vt.con_su_dung %}<a class="btn btn-sm btn-primary" href="{% url 've_so_do' vt.pk %}">{% if so_do %}Sửa sơ đồ{% else %}Vẽ sơ đồ{% endif %}</a>{% endif %}
 {% if vt.loai != 'NGAN' %}<a class="btn btn-sm btn-outline-success" href="{% url 'vi_tri_them' %}?cha={{ vt.pk }}">Thêm vị trí con</a>{% endif %}{% endif %}
 {% if co_quyen_hop and vt.con_su_dung %}<a class="btn btn-sm btn-success" href="{% url 'hop_them' %}?vi_tri={{ vt.pk }}">Thêm hộp/cặp/bìa vào đây</a>
-{% if so_ho_so %}<a class="btn btn-sm btn-outline-primary" target="_blank" href="{% url 'ho_so_nhan_qr' %}?vi_tri={{ vt.pk }}">In nhãn QR cho {{ so_ho_so }} hồ sơ ở đây</a>{% endif %}
+{% if so_ho_so %}<a class="btn btn-sm btn-outline-primary" target="_blank" href="{% url 'ho_so_nhan_qr' %}?vi_tri={{ vt.pk }}">In nhãn QR cho {{ so_ho_so }} hồ sơ ở đây</a><!--moi--><a class="btn btn-sm btn-outline-primary" href="{% url 'ho_so_gay' %}?vi_tri={{ vt.pk }}">In gáy hồ sơ ở đây</a><!--/moi-->{% endif %}
 <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'vi_tri_nhan_qr' vt.pk %}">In nhãn QR {% if vt.loai == 'NGAN' %}tầng này{% else %}các tầng kệ{% endif %}</a>{% endif %}
 {% nut_xoa vt %}
 </div>
@@ -39,6 +39,6 @@
 <td>{% if h.con_su_dung %}Đang dùng{% else %}Ngừng{% endif %}</td></tr>
 {% empty %}<tr><td colspan="5" class="text-muted">Không có hộp/cặp/bìa.</td></tr>{% endfor %}
 </tbody></table></div>
-{% if co_quyen_hop and hop %}<button class="btn btn-sm btn-outline-primary">In nhãn M08 các hộp đã chọn</button>{% endif %}
+{% if co_quyen_hop and hop %}<button class="btn btn-sm btn-outline-primary">In nhãn M08 các hộp đã chọn</button><!--moi--><button class="btn btn-sm btn-outline-primary ms-2" formaction="{% url 'hop_gay' %}" formtarget="_self">In gáy các hộp đã chọn</button><!--/moi-->{% endif %}
 </form>
 {% endblock %}
