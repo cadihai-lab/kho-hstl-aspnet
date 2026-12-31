@@ -15,9 +15,9 @@ public static class Gay
     public sealed record Nhan(string Ma, string DonViCha, string DonVi, string ChuNho, string TieuDe, string Nam, string ThoiHan);
     public sealed record Loai(string Ten, double RongToiThieu, double RongToiDa, double RongMacDinh, double QrToiDa, double CoChuToiDa);
 
-    public static readonly Loai HO_SO = new("hồ sơ", 1.5, 5, 3, 32, 28), HOP = new("hộp", 3, 10, 7, 45, 36);
+    public static readonly Loai HO_SO = new("hồ sơ", 1.5, 5, 5, 32, 28), HOP = new("hộp", 3, 10, 10, 45, 36);
     public const double CAO_TOI_THIEU = 10, CAO_TOI_DA = 27, CAO_MAC_DINH = 25;
-    private const double LE_TRANG = 8, HO = 2, RONG_XOAY = 3; // mm, mm, cm
+    private const double LE_TRANG = 8, LE_SAT = 5, HO_CAT = 2, RONG_XOAY = 3; // mm, mm, cm
     private const string MAU = "AE1C3F", TRONG = "…………"; // đỏ bộ nhận diện; chỗ trống để ghi tay
 
     public static byte[] Tao(IReadOnlyList<Nhan> ds, Loai loai, double rong, double cao)
@@ -26,21 +26,23 @@ public static class Gay
         if (!(cao >= CAO_TOI_THIEU && cao <= CAO_TOI_DA)) throw new LoiNghiepVu($"Gáy cao từ {Cm(CAO_TOI_THIEU)} đến {Cm(CAO_TOI_DA)} cm.");
         if (ds.Count == 0) throw new LoiNghiepVu($"Chưa chọn {loai.Ten} nào có mã để in gáy.");
         var (r, c, xoay) = (rong * 10, cao * 10, rong < RONG_XOAY);
-        var motHang = Math.Max(1, (int)((210 - 2 * LE_TRANG + HO) / (r + HO)));
-        var hangMotTrang = Math.Max(1, (int)((297 - 2 * LE_TRANG + HO) / (c + HO + 1)));
+        // Bình thường chừa khe giữa hai gáy để cắt. Xếp sát, chung đường cắt mà được nhiều gáy hơn thì xếp sát: 4 gáy 5 cm hoặc 2 gáy 10 cm một hàng.
+        var (thua, sat) = ((int)((210 - 2 * LE_TRANG + HO_CAT) / (r + HO_CAT)), (int)((210 - 2 * LE_SAT) / r));
+        var (motHang, ho, leNgang) = sat > thua ? (sat, 0, LE_SAT) : (Math.Max(1, thua), HO_CAT, LE_TRANG);
+        var hangMotTrang = Math.Max(1, (int)((297 - 2 * LE_TRANG + HO_CAT) / (c + HO_CAT + 1)));
         var qr = Math.Min(Math.Min(r - 4, loai.QrToiDa), c * 0.24);
         double hDonVi = c * (xoay ? 0.22 : 0.14), hQr = qr + 4 + c * 0.06, hNam = c * 0.09, hThoiHan = c * 0.11, hTen = c - hDonVi - hQr - hNam - hThoiHan;
         var tep = new TepWord($"Gáy {loai.Ten}");
         foreach (var (o, i) in ds.Chunk(motHang).Select((o, i) => (o, i)))
         {
             if (i > 0) { if (i % hangMotTrang == 0) tep.Than.Append(DoanMong(true)); else tep.Than.Append(DoanMong(), new Paragraph(new ParagraphProperties(new SpacingBetweenLines { Line = TwipPt(5).ToString(), LineRule = LineSpacingRuleValues.Exact }))); }
-            var b = Bang(Enumerable.Range(0, o.Length * 2 - 1).Select(j => j % 2 == 0 ? Twip(r) : Twip(HO)), false, Twip(1));
+            var b = Bang(ho > 0 ? Enumerable.Range(0, o.Length * 2 - 1).Select(j => j % 2 == 0 ? Twip(r) : Twip(ho)) : o.Select(_ => Twip(r)), false, Twip(1));
             void Them(double h, int thu, Func<Nhan, IEnumerable<Paragraph>> nd, bool doc = false)
             {
                 var d = Dong(caoMm: h, dungCao: true);
                 for (var j = 0; j < o.Length; j++)
                 {
-                    if (j > 0) { var x = O(Twip(HO)); x.Append(new Paragraph()); d.Append(x); }
+                    if (j > 0 && ho > 0) { var x = O(Twip(ho)); x.Append(new Paragraph()); d.Append(x); }
                     var n = O(Twip(r), vien: Vien(thu));
                     var tt = n.TableCellProperties!;
                     if (thu == 0) tt.Append(new Shading { Val = ShadingPatternValues.Clear, Color = "auto", Fill = MAU });
@@ -65,7 +67,7 @@ public static class Gay
             tep.Than.Append(b);
         }
         tep.Than.Append(DoanMong());
-        return tep.Xong(false, LE_TRANG, LE_TRANG);
+        return tep.Xong(false, LE_TRANG, leNgang);
     }
 
     /// <summary>Tên ghi trên gáy hộp: gộp các hồ sơ cùng một loại việc (bỏ phần ngày, số ở cuối), nhiều hồ sơ nhất đứng trước.</summary>
