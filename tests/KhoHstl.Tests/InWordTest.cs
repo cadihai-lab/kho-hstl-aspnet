@@ -89,7 +89,7 @@ public class GayTest
     public void Gay_hop_ngoai_kho_cho_phep_thi_tu_choi(double rong) => Assert.Throws<LoiNghiepVu>(() => Gay.Tao([MOT], Gay.HOP, rong, 25));
 
     [Theory]
-    [InlineData(1.5, 11), InlineData(3, 6), InlineData(5, 3)]
+    [InlineData(1.5, 13), InlineData(3, 6), InlineData(4, 5), InlineData(5, 4)]
     public void Gay_dung_be_rong_va_xep_du_mot_hang(double rong, int motHang)
     {
         var tep = Gay.Tao([.. Enumerable.Range(1, motHang + 1).Select(i => MOT with { Ma = "M" + i })], Gay.HO_SO, rong, 25);
@@ -98,7 +98,7 @@ public class GayTest
             var bang = m.Document!.Body!.Elements<Table>().ToList();
             Assert.Equal(2, bang.Count); // hàng thứ hai sang trang sau
             var o = bang[0].Elements<TableRow>().First().Elements<TableCell>().ToList();
-            Assert.Equal(motHang, (o.Count + 1) / 2); // xen giữa là khoảng trống để cắt
+            Assert.Equal(motHang, o.Count(x => x.TableCellProperties!.TableCellBorders is not null)); // không tính khoảng trống để cắt
             Assert.Equal(((int)Math.Round(rong / 2.54 * 1440)).ToString(), o[0].TableCellProperties!.TableCellWidth!.Width!.Value);
             Assert.Equal(motHang + 1, m.ImageParts.Count());
             return 0;
@@ -147,6 +147,14 @@ public class GayTest
         Assert.InRange(co * 3.17, 25, 13 / 25.4 * 72);
         return 0;
     });
+
+    /// <summary>Người dùng yêu cầu 31/12/2026: gáy hồ sơ 5 cm, gáy hộp 10 cm. Hai gáy hộp 10 cm vừa một tờ A4.</summary>
+    [Fact]
+    public void Co_san_la_5_cm_va_10_cm()
+    {
+        Assert.Equal((5.0, 10.0), (Gay.HO_SO.RongMacDinh, Gay.HOP.RongMacDinh));
+        InWordTest.Mo(Gay.Tao([MOT, MOT], Gay.HOP, 10, 25), m => { Assert.Single(m.Document!.Body!.Elements<Table>()); return 0; });
+    }
 
     [Fact]
     public void Gay_hep_thi_chu_xoay_doc() => InWordTest.Mo(Gay.Tao([MOT], Gay.HO_SO, 2, 25), m => { Assert.Equal(2, m.Document!.Body!.Descendants<TextDirection>().Count()); return 0; });
