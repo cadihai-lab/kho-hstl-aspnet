@@ -49,6 +49,8 @@ public abstract class TrangWeb : ControllerBase
         Db.Ghi(hanhDong, NdHoacKhach, doiTuong: doiTuong, doiTuongId: id, moTa: moTa, truoc: truoc, sau: sau);
 
     public const string KIEU_WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+    /// <summary>Dòng nhỏ phía trên tên phòng ở đầu gáy; đơn vị là chi nhánh thì để trống.</summary>
+    protected static string TenChiNhanh(DonVi dv) => dv.ChiNhanh() is var cn && cn.Id == dv.Id ? "" : cn.Ten;
     /// <summary>Trang chọn khổ gáy rồi tải tệp Word; dùng chung cho hồ sơ và hộp.</summary>
     protected IActionResult TrangGay(Gay.Loai loai, List<Gay.Nhan> nhan, IEnumerable<long> ids, long? viTri, string doiTuong, int khongMa = 0)
     {

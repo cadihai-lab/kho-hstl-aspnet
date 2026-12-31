@@ -78,7 +78,7 @@ public class InWordTest
 
 public class GayTest
 {
-    private static readonly Gay.Nhan MOT = new("VH-KTNQ-2010-0001", "", "VH-KTNQ-2010-0001", "Chứng từ kế toán tháng 01/2010", ["Năm 2010", "Phòng Kế toán", "10 năm", "Hộp VH-KTNQ-0001"]);
+    private static readonly Gay.Nhan MOT = new("VH-KTNQ-2010-0001", "Chi nhánh Khánh Hòa", "Phòng Kế toán", "", "Chứng từ kế toán tháng 01/2010", "2010", "10 năm");
 
     [Theory]
     [InlineData(5.1), InlineData(0.9)]
@@ -101,11 +101,67 @@ public class GayTest
             Assert.Equal(motHang, (o.Count + 1) / 2); // xen giữa là khoảng trống để cắt
             Assert.Equal(((int)Math.Round(rong / 2.54 * 1440)).ToString(), o[0].TableCellProperties!.TableCellWidth!.Width!.Value);
             Assert.Equal(motHang + 1, m.ImageParts.Count());
-            foreach (var chu in new[] { MOT.ChuLon, MOT.TieuDe, "Phòng Kế toán" }) Assert.Contains(chu, bang[0].InnerText);
             return 0;
         });
     }
 
+    /// <summary>Thứ tự người dùng yêu cầu 31/12/2026: tên đơn vị, mã QR, tên hồ sơ, năm, thời hạn bảo quản; tên hồ sơ là chữ lớn nhất.</summary>
+    [Theory]
+    [InlineData(1.5, 25), InlineData(3, 25), InlineData(5, 25), InlineData(5, 10)]
+    public void Du_noi_dung_dung_thu_tu_va_ten_ho_so_noi_nhat(double rong, double cao) => InWordTest.Mo(Gay.Tao([MOT], Gay.HO_SO, rong, cao), m =>
+    {
+        var hang = m.Document!.Body!.Elements<Table>().Single().Elements<TableRow>().ToList();
+        Assert.Equal(5, hang.Count);
+        Assert.Contains("Phòng Kế toán", hang[0].InnerText);
+        Assert.NotEmpty(hang[1].Descendants<Drawing>());
+        Assert.Contains(MOT.Ma, hang[1].InnerText);
+        Assert.Equal(MOT.TieuDe, hang[2].InnerText);
+        Assert.Contains("2010", hang[3].InnerText);
+        Assert.Contains("10\u00A0năm", hang[4].InnerText);
+        Assert.Equal((int)Math.Round(cao / 2.54 * 1440), hang.Sum(h => (int)h.TableRowProperties!.GetFirstChild<TableRowHeight>()!.Val!.Value), 5.0);
+        static int Co(TableRow h) => h.Descendants<FontSize>().Max(x => int.Parse(x.Val!));
+        Assert.True(Co(hang[2]) > Co(hang[0]) && Co(hang[2]) >= Co(hang[4]), $"{Co(hang[0])} {Co(hang[2])} {Co(hang[4])}");
+        return 0;
+    });
+
     [Fact]
-    public void Gay_hep_thi_chu_xoay_doc() => InWordTest.Mo(Gay.Tao([MOT], Gay.HO_SO, 2, 25), m => { Assert.Single(m.Document!.Body!.Descendants<TextDirection>()); return 0; });
+    public void Thieu_nam_hay_thoi_han_thi_de_cho_trong_ghi_tay() => InWordTest.Mo(Gay.Tao([MOT with { Nam = "", ThoiHan = "" }], Gay.HO_SO, 3, 25), m => { Assert.Equal(2, m.Document!.Body!.InnerText.Split("…………").Length - 1); return 0; });
+
+    [Fact]
+    public void Ten_rat_dai_thi_thu_nho_roi_cat() => InWordTest.Mo(Gay.Tao([MOT with { TieuDe = string.Concat(Enumerable.Repeat("Hồ sơ rất dài ", 80)) }], Gay.HO_SO, 1.5, 10), m => { Assert.EndsWith("…", m.Document!.Body!.Descendants<TableRow>().ElementAt(2).InnerText); return 0; });
+
+    /// <summary>Ngày trong tên không bị bẻ giữa số: cả "02/01/2023" (4,556 lần cỡ chữ) phải nằm trong lòng ô 28 mm.</summary>
+    [Fact]
+    public void Ngay_trong_ten_khong_bi_be() => InWordTest.Mo(Gay.Tao([MOT with { TieuDe = "Chứng từ kế toán ngày 02/01/2023" }], Gay.HO_SO, 3, 25), m =>
+    {
+        var co = m.Document!.Body!.Descendants<TableRow>().ElementAt(2).Descendants<FontSize>().Max(x => int.Parse(x.Val!)) / 2.0;
+        Assert.InRange(co * 4.556, 60, 28 / 25.4 * 72);
+        return 0;
+    });
+
+    /// <summary>"20 năm" (3,17 lần cỡ chữ) phải nằm trọn một dòng trong lòng ô 13 mm của gáy hẹp nhất.</summary>
+    [Fact]
+    public void Thoi_han_tren_gay_hep_khong_bi_be() => InWordTest.Mo(Gay.Tao([MOT with { ThoiHan = "20 năm" }], Gay.HO_SO, 1.5, 25), m =>
+    {
+        var co = m.Document!.Body!.Descendants<TableRow>().ElementAt(4).Descendants<FontSize>().Max(x => int.Parse(x.Val!)) / 2.0;
+        Assert.InRange(co * 3.17, 25, 13 / 25.4 * 72);
+        return 0;
+    });
+
+    [Fact]
+    public void Gay_hep_thi_chu_xoay_doc() => InWordTest.Mo(Gay.Tao([MOT], Gay.HO_SO, 2, 25), m => { Assert.Equal(2, m.Document!.Body!.Descendants<TextDirection>().Count()); return 0; });
+
+    [Fact]
+    public void Ten_tren_gay_hop_gom_theo_loai_viec()
+    {
+        Assert.Equal("Chứng từ kế toán", Gay.TenGop(["Chứng từ kế toán ngày 01/02/2010", "Chứng từ kế toán ngày 02/02/2010"]));
+        Assert.Equal("Chứng từ kế toán; Sổ quỹ", Gay.TenGop(["Sổ quỹ năm 2010", "Chứng từ kế toán ngày 01/02/2010", "Chứng từ kế toán ngày 02/02/2010"]));
+        Assert.Equal("Hồ sơ tín dụng (9 hồ sơ)", Gay.TenGop([.. Enumerable.Range(0, 9).Select(i => $"Hồ sơ tín dụng {(char)('A' + i)}")]));
+        Assert.Equal("Một; Hai; Ba; Bốn và 2 hồ sơ khác", Gay.TenGop(["Một", "Hai", "Ba", "Bốn", "Năm", "Sáu"]));
+        Assert.Equal("20 năm 2010", Gay.TenGop(["20 năm 2010"])); // cắt hết thì giữ nguyên
+        Assert.Equal("", Gay.TenGop([]));
+    }
+
+    [Fact]
+    public void Khoang_nam() => Assert.Equal(("2010", "2010 – 2012", ""), (Gay.KhoangNam(2010, 2010), Gay.KhoangNam(2010, 2012), Gay.KhoangNam(null, null)));
 }

@@ -14,10 +14,10 @@
     <div class="col-md-6 mb-md-4"><button class="btn btn-success">Tải tệp Word ({{ nhan|length }} gáy)</button></div>
   </div>
 </form>
-<p class="small text-muted mb-0 mt-2">Tệp khổ A4, mở bằng Word, sửa được chữ trước khi in. Khi in chọn tỷ lệ 100%, cắt theo khung rồi dán. Gáy hẹp dưới 3 cm thì chữ xoay dọc. Mã QR giống nhãn đang dùng nên quét được ở mọi trang.</p>
+<p class="small text-muted mb-0 mt-2">Tệp khổ A4, mở bằng Word, sửa được chữ trước khi in. Khi in chọn tỷ lệ 100%, cắt theo khung rồi dán. Gáy hẹp dưới 3 cm thì tên xoay dọc. Năm hoặc thời hạn chưa có thì để dòng chấm để ghi tay. Mã QR giống nhãn đang dùng nên quét được ở mọi trang.</p>
 </div></div>
 <div class="table-responsive"><table class="table table-sm bg-white"><thead><tr><th>Mã</th><th>Nội dung in trên gáy</th></tr></thead><tbody>
-{% for n in nhan|slice:":200" %}<tr><td class="text-nowrap">{{ n.chu_lon }}</td><td>{{ n.tieu_de }}<div class="small text-muted">{{ n.dong|join:" · " }}</div></td></tr>{% endfor %}
+{% for n in nhan|slice:":200" %}<tr><td class="text-nowrap">{{ n.ma }}</td><td>{{ n.tieu_de|default:"(chưa có hồ sơ)" }}<div class="small text-muted">{{ n.don_vi }} · Năm {{ n.nam|default:"để trống" }} · Thời hạn {{ n.thoi_han|default:"để trống" }}</div></td></tr>{% endfor %}
 </tbody></table></div>{% if nhan|length > 200 %}<p class="small text-muted">Chỉ hiện 200 dòng đầu, tệp Word có đủ {{ nhan|length }} gáy.</p>{% endif %}
 {% endif %}
 {% endblock %}
