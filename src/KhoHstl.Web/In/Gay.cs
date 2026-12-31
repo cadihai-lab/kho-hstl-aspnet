@@ -51,7 +51,7 @@ public static class Gay
                 }
                 b.Append(d);
             }
-            var (w, wDoc) = (Pt(r - (xoay ? 2 : 5)), Pt(r - 3));
+            var (w, wDoc) = (Pt(r - (xoay ? 4.5 : 5)), Pt(r - 3));
             var coTen = xoay ? 20 : Math.Min(loai.CoChuToiDa, r / 4 + 14); // cùng khổ gáy thì tên dài ngắn vẫn gần cỡ nhau
             Them(hDonVi, 0, n => xoay ? DonVi(n, Pt(hDonVi - 4), wDoc, 13) : DonVi(n, w, Pt(hDonVi - 3), Math.Max(16, r / 3.4)), xoay);
             Them(hQr, 1, n =>
@@ -91,6 +91,7 @@ public static class Gay
     }
 
     private static string Cm(double x) => x.ToString("0.#", new System.Globalization.NumberFormatInfo { NumberDecimalSeparator = "," });
+    private const double THEM = 6; // điểm: một từ dài (như ngày 02/01/2023) được lấn vào lề trong của ô
     private const char LIEN = '\u00A0'; // dấu cách không ngắt dòng: "20 năm" luôn đi liền
     private static double Pt(double mm) => mm / 25.4 * 72;
 
@@ -125,12 +126,12 @@ public static class Gay
     private static bool VuaKhung(string s, double w, double h, double co, bool chatTu = true)
     {
         var (dong, x) = (1, 0.0);
-        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(s, @"[^ \-/]*[\-/]|[^ \-/]+| +"))
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(s, @"[^ \-]*-|[^ \-]+| +"))
         {
             var r = m.Value.Sum(Rong) * co / 1000;
             if (m.Value[0] == ' ') { x += r; continue; }
-            if (r > w) { if (chatTu) return false; dong += (int)(r / w); x = r % w; continue; }
-            if (x + r > w) { dong++; x = 0; }
+            if (r > w + THEM) { if (chatTu) return false; dong += (int)(r / w); x = r % w; continue; }
+            if (x > 0 && x + r > w) { dong++; x = 0; }
             x += r;
         }
         return dong * co * 1.17 <= h;

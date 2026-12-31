@@ -130,6 +130,24 @@ public class GayTest
     [Fact]
     public void Ten_rat_dai_thi_thu_nho_roi_cat() => InWordTest.Mo(Gay.Tao([MOT with { TieuDe = string.Concat(Enumerable.Repeat("Hồ sơ rất dài ", 80)) }], Gay.HO_SO, 1.5, 10), m => { Assert.EndsWith("…", m.Document!.Body!.Descendants<TableRow>().ElementAt(2).InnerText); return 0; });
 
+    /// <summary>Ngày trong tên không bị bẻ giữa số: cả "02/01/2023" (4,556 lần cỡ chữ) phải nằm trong lòng ô 28 mm.</summary>
+    [Fact]
+    public void Ngay_trong_ten_khong_bi_be() => InWordTest.Mo(Gay.Tao([MOT with { TieuDe = "Chứng từ kế toán ngày 02/01/2023" }], Gay.HO_SO, 3, 25), m =>
+    {
+        var co = m.Document!.Body!.Descendants<TableRow>().ElementAt(2).Descendants<FontSize>().Max(x => int.Parse(x.Val!)) / 2.0;
+        Assert.InRange(co * 4.556, 60, 28 / 25.4 * 72);
+        return 0;
+    });
+
+    /// <summary>"20 năm" (3,17 lần cỡ chữ) phải nằm trọn một dòng trong lòng ô 13 mm của gáy hẹp nhất.</summary>
+    [Fact]
+    public void Thoi_han_tren_gay_hep_khong_bi_be() => InWordTest.Mo(Gay.Tao([MOT with { ThoiHan = "20 năm" }], Gay.HO_SO, 1.5, 25), m =>
+    {
+        var co = m.Document!.Body!.Descendants<TableRow>().ElementAt(4).Descendants<FontSize>().Max(x => int.Parse(x.Val!)) / 2.0;
+        Assert.InRange(co * 3.17, 25, 13 / 25.4 * 72);
+        return 0;
+    });
+
     [Fact]
     public void Gay_hep_thi_chu_xoay_doc() => InWordTest.Mo(Gay.Tao([MOT], Gay.HO_SO, 2, 25), m => { Assert.Equal(2, m.Document!.Body!.Descendants<TextDirection>().Count()); return 0; });
 
