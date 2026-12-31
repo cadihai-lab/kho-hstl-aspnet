@@ -150,13 +150,8 @@ public sealed class HoSoTrang : TrangHoSoChung
         if (KiemXem() is { } r) return r;
         if (!DuocInNhan) return TuChoi("Thiếu quyền in nhãn hồ sơ");
         var (ds, vt) = ChonHoSo();
-        var nhan = ds.Where(h => h.Ma != "").Select(h => new Gay.Nhan(h.Ma, "", h.Ma, h.SoTapHienThi is { Length: > 0 } t ? $"{h.TieuDe} ({t})" : h.TieuDe,
-        [
-            .. new[]
-            {
-                h.NamKetThuc is { } n ? $"Năm {n}" : "", h.DonVi.Ten, h.CanRaSoat != "" || h.ThoiHanHienThi == "" ? "" : $"Thời hạn: {h.ThoiHanHienThi}", h.MaNoiDat != "" ? $"Nơi đặt: {h.MaNoiDat}" : "",
-            }.Where(x => x != ""),
-        ])).ToList();
+        var nhan = ds.Where(h => h.Ma != "").Select(h => new Gay.Nhan(h.Ma, TenChiNhanh(h.DonVi), h.DonVi.Ten, "", h.SoTapHienThi is { Length: > 0 } t ? $"{h.TieuDe} ({t})" : h.TieuDe,
+            Gay.KhoangNam(h.NgayBatDauTim?.Year, h.NamKetThuc), h.CanRaSoat != "" ? "" : h.ThoiHanHienThi)).ToList();
         return TrangGay(Gay.HO_SO, nhan, ds.Select(h => h.Id), vt?.Id, "ho_so.HoSo", ds.Count - nhan.Count);
     }
 
