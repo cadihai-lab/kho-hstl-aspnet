@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}In gáy {{ loai }}{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">In gáy {{ loai }}</h1>
+{% if loi %}<div class="alert alert-danger">{{ loi }}</div>{% endif %}
+{% if khong_ma %}<div class="alert alert-warning">{{ khong_ma }} hồ sơ chưa có mã nên không in gáy được.</div>{% endif %}
+{% if not nhan %}<div class="alert alert-warning">Chưa chọn {{ loai }} nào có mã, hoặc {{ loai }} ngoài phạm vi được xem.</div>{% else %}
+<div class="card mb-3"><div class="card-body">
+<form method="get" action="{{ request.path }}">
+  <input type="hidden" name="tai" value="1">{% if vi_tri %}<input type="hidden" name="vi_tri" value="{{ vi_tri }}">{% else %}{% for n in ids %}<input type="hidden" name="id" value="{{ n }}">{% endfor %}{% endif %}
+  <div class="row g-3 align-items-end">
+    <div class="col-6 col-md-3"><label class="form-label" for="rong">Bề rộng gáy (cm)</label><input class="form-control" type="number" id="rong" name="rong" value="{{ rong }}" min="{{ rong_min }}" max="{{ rong_max }}" step="0.1" required><div class="form-text">Từ {{ rong_min }} đến {{ rong_max }} cm</div></div>
+    <div class="col-6 col-md-3"><label class="form-label" for="cao">Chiều cao gáy (cm)</label><input class="form-control" type="number" id="cao" name="cao" value="{{ cao }}" min="{{ cao_min }}" max="{{ cao_max }}" step="0.1" required><div class="form-text">Từ {{ cao_min }} đến {{ cao_max }} cm</div></div>
+    <div class="col-md-6 mb-md-4"><button class="btn btn-success">Tải tệp Word ({{ nhan|length }} gáy)</button></div>
+  </div>
+</form>
+<p class="small text-muted mb-0 mt-2">Tệp khổ A4, mở bằng Word, sửa được chữ trước khi in. Khi in chọn tỷ lệ 100%, cắt theo khung rồi dán. Gáy hẹp dưới 3 cm thì chữ xoay dọc. Mã QR giống nhãn đang dùng nên quét được ở mọi trang.</p>
+</div></div>
+<div class="table-responsive"><table class="table table-sm bg-white"><thead><tr><th>Mã</th><th>Nội dung in trên gáy</th></tr></thead><tbody>
+{% for n in nhan|slice:":200" %}<tr><td class="text-nowrap">{{ n.chu_lon }}</td><td>{{ n.tieu_de }}<div class="small text-muted">{{ n.dong|join:" · " }}</div></td></tr>{% endfor %}
+</tbody></table></div>{% if nhan|length > 200 %}<p class="small text-muted">Chỉ hiện 200 dòng đầu, tệp Word có đủ {{ nhan|length }} gáy.</p>{% endif %}
+{% endif %}
+{% endblock %}

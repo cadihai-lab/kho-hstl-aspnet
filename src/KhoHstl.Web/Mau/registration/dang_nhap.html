@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Đăng nhập{% endblock %}
+{% block lop_body %}trang-dang-nhap{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-4 mt-md-5">
+  <div class="col-12 col-sm-8 col-md-5">
+    <div class="card shadow-sm">
+      <div class="dau-dang-nhap px-3 py-3 text-center">
+        <img class="logo" src="{% static 'img/agribank-logo-tren-nen-do.png' %}" alt="Agribank">
+        <div class="ten-ngan-hang">CHI NHÁNH KHÁNH HÒA</div>
+        <div class="khau-hieu small">Mang phồn thịnh đến khách hàng</div>
+      </div>
+      <div class="card-body">
+        <h1 class="h5 mb-1">Hệ thống quản lý hồ sơ và kho lưu trữ</h1>
+        <p class="text-muted small mb-3">Đăng nhập bằng tài khoản được cấp</p>
+        <form method="post">{% include "_form.html" %}
+          <input type="hidden" name="next" value="{{ next }}">
+          <button class="btn btn-success w-100" type="submit">Đăng nhập</button>
+        </form>
+        <p class="small text-center mt-3 mb-0"><a class="fw-semibold" href="{% url 'trang_chu' %}">Không có tài khoản? Vào trang chung</a><br><a href="{% url 'lap_phieu_cong_khai' %}">Lập phiếu yêu cầu khai thác tài liệu</a><br><a href="{% url 'mo_cong_khai' %}">Phòng lập hồ sơ, in bìa, mục lục văn bản (M01–M03)</a><br><span class="text-muted">(chỉ dùng trong mạng nội bộ chi nhánh)</span></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

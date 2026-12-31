@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load giao_dien %}
+{% block title %}Hồ sơ{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+  <h1 class="h5 m-0">{{ hs.tieu_de }}</h1>
+  <div class="d-flex gap-2">{% if in_nhan %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'ho_so_nhan_qr' %}?id={{ hs.pk }}">In nhãn QR</a><!--moi-->{% if hs.ma %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'ho_so_gay' %}?id={{ hs.pk }}">In gáy</a>{% endif %}<!--/moi-->{% endif %}
+  {% if sua_thoi_han %}<a class="btn btn-sm btn-outline-success" href="{% url 'ho_so_sua_thoi_han' hs.pk %}">Sửa thời hạn</a>{% endif %}
+  {% if hs.trang_thai == "NHAP" %}<a class="btn btn-sm btn-outline-primary" href="{% url 'ho_so_lap' hs.pk %}">Lập hồ sơ, in M01–M03</a>{% endif %}{% if hs.trang_thai != "NHAP" and hs.ma and hs.nguon != "DU_LIEU_CU" %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'ho_so_in_lap' hs.pk 'm01' %}">In bìa M01</a>{% endif %}
+  {% if them_muc_luc and hs.trang_thai != "NHAP" %}<a class="btn btn-sm btn-outline-primary" href="{% url 'ho_so_muc_luc_excel' hs.pk %}">Nhập mục lục từ Excel</a>{% endif %}
+  {% if sua_duoc %}<a class="btn btn-sm btn-outline-success" href="{% url 'ho_so_sua' hs.pk %}">Sửa</a>{% endif %}{% nut_xoa hs %}</div>
+</div>
+{% if de_xuat %}{% if de_xuat.cho %}<div class="alert alert-warning small">
+<strong>Đang chờ lãnh đạo duyệt xóa hồ sơ này.</strong> {{ de_xuat.cho.nguoi_de_xuat.ho_ten|default:de_xuat.cho.nguoi_de_xuat.username }} đề xuất lúc {{ de_xuat.cho.thoi_diem_de_xuat|date:"d/m/Y H:i" }}. Lý do: {{ de_xuat.cho.ly_do }}
+<form method="post" action="{% url 'de_xuat_xoa_xu_ly' de_xuat.cho.pk %}" class="d-flex flex-wrap gap-2 mt-2">{% csrf_token %}<input type="hidden" name="ve" value="{{ request.path }}">
+{% if de_xuat.cho.nguoi_de_xuat_id == request.user.pk %}<button class="btn btn-sm btn-outline-secondary" name="hanh_dong" value="rut">Rút lại đề xuất</button>
+{% elif 'ho_so.duyet_xoa' in quyen %}<input class="form-control form-control-sm w-auto flex-grow-1" name="ly_do" placeholder="Lý do (bắt buộc khi không duyệt)" aria-label="Lý do không duyệt">
+<button class="btn btn-sm btn-danger" name="hanh_dong" value="duyet" onclick="return confirm('Duyệt xóa hồ sơ này? Hồ sơ sẽ biến khỏi danh sách (nhật ký vẫn giữ).')">Duyệt xóa</button>
+<button class="btn btn-sm btn-outline-secondary" name="hanh_dong" value="tu_choi">Không duyệt</button>{% endif %}</form></div>
+{% elif de_xuat.de_xuat_duoc %}<details class="mb-2"><summary class="small text-danger">Đề xuất xóa hồ sơ này</summary>
+<form method="post" action="{% url 'ho_so_de_xuat_xoa' hs.pk %}" class="card card-body mt-1 col-md-8">{% csrf_token %}
+<p class="small text-muted mb-2">Hồ sơ đã được duyệt hoặc đã vào kho nên không xóa ngay được. Ghi lý do rồi gửi Lãnh đạo lưu trữ: khi lãnh đạo duyệt, hồ sơ biến khỏi danh sách (dữ liệu và nhật ký vẫn giữ). Nếu chỉ sai tên thì bấm Sửa, không cần xóa.</p>
+<textarea class="form-control mb-2" name="ly_do" rows="2" required placeholder="Lý do đề xuất xóa" aria-label="Lý do đề xuất xóa"></textarea>
+<div><button class="btn btn-sm btn-outline-danger">Gửi đề xuất xóa</button></div></form></details>{% endif %}{% endif %}
+{% for d in xet_huy %}<div class="alert alert-{% if d.da_huy %}secondary{% else %}warning{% endif %} small">{% if d.da_huy %}Đã tiêu hủy{% else %}Có trong danh mục xét hủy{% endif %} theo <a href="{% url 'dot_xet_huy_chi_tiet' d.dot_id %}">{{ d.dot }}</a> ({{ d.dot.get_trang_thai_display|lower }}){% if d.giu_lai %}: Hội đồng đề nghị giữ lại{% endif %}.</div>{% endfor %}
+{% if dang_dung %}<div class="alert alert-info small">Đang được sử dụng theo phiếu yêu cầu số {{ dang_dung.pk }} ({{ dang_dung.get_hinh_thuc_display|lower }}){% if dang_dung.han_tra %}, hạn trả {{ dang_dung.han_tra|date:"d/m/Y" }}{% endif %}.</div>{% endif %}
+{% if hs.can_ra_soat %}<div class="alert alert-warning"><strong>Cần rà soát:</strong><ul class="mb-0">{% for d in hs.can_ra_soat.splitlines %}<li>{{ d }}</li>{% endfor %}</ul></div>{% endif %}
+{% if de_xuat_thoi_han is not None %}<div class="card mb-3 border-success" id="de-xuat-thoi-han"><div class="card-body">
+<h2 class="h6">Đề xuất thời hạn bảo quản</h2>
+{% if de_xuat_thoi_han %}<p class="small text-muted mb-2">Hệ thống dò tên hồ sơ với bảng thời hạn QĐ 1876. Đồng ý thì bấm <strong>Nhập</strong>; không đúng thì bấm <strong>Sửa</strong> để tự chọn. Thời hạn chỉ được ghi khi anh/chị bấm.</p>
+{% for d in de_xuat_thoi_han %}<div class="border rounded p-2 mb-2">
+<div><strong>{{ d.hien_thi }}</strong>{% if d.the %} · Mục 1113, tính từ năm thẻ chấm dứt sử dụng{% elif d.ma != "SO5" %} · Mục {{ d.ma }}{% endif %} {% if d.muc_do == "ro" %}<span class="badge text-bg-success">Khớp rõ</span>{% else %}<span class="badge text-bg-warning">Cần xem kỹ</span>{% endif %}{% if forloop.first and de_xuat_thoi_han|length > 1 %} <span class="badge text-bg-light border">Đề xuất</span>{% endif %}</div>
+<div class="small">{{ d.ten_muc }}</div>
+<div class="small text-muted">{{ d.ly_do }}</div>
+{% if d.the %}<div class="alert alert-warning small py-1 px-2 my-1"><strong>Lưu ý cán bộ lưu trữ:</strong> hồ sơ phát hành thẻ đưa vào kho thường là thẻ <em>còn đang sử dụng</em>, nên phải cộng thêm 5 năm thẻ còn dùng. Chỉ khi thẻ đã chấm dứt sử dụng (đóng thẻ, hết hạn không gia hạn) thì ghi đúng năm chấm dứt đó.</div>
+<div class="small">Hồ sơ kết thúc năm {{ d.nam_ket_thuc }}. Lưu 5 năm kể từ năm thẻ chấm dứt sử dụng, tức 5 + (năm chấm dứt − {{ d.nam_ket_thuc }}) năm. Mặc định năm chấm dứt = {{ d.nam_mac_dinh }} (thẻ dùng 5 năm): {{ d.hien_thi }}. Biết năm khác thì sửa ô năm rồi bấm Nhập.</div>{% endif %}
+<form method="post" action="{% url 'ho_so_nhap_de_xuat_thoi_han' hs.pk %}" class="d-flex flex-wrap gap-2 mt-2">{% csrf_token %}<input type="hidden" name="ma" value="{{ d.ma }}">
+{% if d.the %}<label class="small align-self-center" for="nam-the-{{ forloop.counter }}">Thẻ chấm dứt sử dụng năm</label>
+<input class="form-control form-control-sm" style="width:6.5rem" type="number" id="nam-the-{{ forloop.counter }}" name="nam_cham_dut" value="{{ d.nam_mac_dinh }}" min="{{ d.nam_ket_thuc }}" required>
+<button class="btn btn-sm btn-success" type="submit">Nhập</button>{% else %}<button class="btn btn-sm btn-success" type="submit">Nhập {{ d.hien_thi }}</button>{% endif %}
+<a class="btn btn-sm btn-outline-secondary" href="{% url 'ho_so_sua_thoi_han' hs.pk %}?de_xuat={{ d.ma|urlencode }}">Sửa</a></form>
+</div>{% endfor %}
+{% else %}<p class="small mb-2">Chưa tìm được mục nào trong QĐ 1876 khớp với tên hồ sơ này.</p>
+<a class="btn btn-sm btn-outline-success" href="{% url 'ho_so_sua_thoi_han' hs.pk %}">Tự chọn thời hạn</a>{% endif %}
+</div></div>{% endif %}
+<dl class="row bg-white p-3 rounded small">
+  <dt class="col-sm-4">Trạng thái</dt><dd class="col-sm-8">{{ hs.get_trang_thai_display }} · {{ hs.get_nguon_display }}</dd>
+  <dt class="col-sm-4">Đơn vị</dt><dd class="col-sm-8">{{ hs.don_vi.ten }}</dd>
+  <dt class="col-sm-4">Ký hiệu thông tin</dt><dd class="col-sm-8">{{ hs.ma|default:"–" }}</dd>
+  <dt class="col-sm-4">Loại theo danh mục</dt><dd class="col-sm-8">{% if hs.loai_ho_so %}{{ hs.loai_ho_so.ma }} · {{ hs.loai_ho_so.ten }} (QĐ {{ hs.loai_ho_so.bang.so_quyet_dinh }}){% else %}–{% endif %}</dd>
+  <dt class="col-sm-4">Thời hạn bảo quản</dt><dd class="col-sm-8">{{ hs.thoi_han_hien_thi|default:"Chưa có" }}{% if hs.nam_het_han %} · được xét hủy từ năm {{ hs.nam_het_han }}{% endif %}{% if hs.thoi_han_can_cu %}<div class="text-muted">Căn cứ: {{ hs.thoi_han_can_cu }}</div>{% endif %}</dd>
+  <dt class="col-sm-4">Thời gian</dt><dd class="col-sm-8">{{ hs.thoi_gian_bat_dau|default:"?" }} – {{ hs.thoi_gian_ket_thuc|default:"?" }}{% if hs.nam_ket_thuc %} (năm kết thúc {{ hs.nam_ket_thuc }}){% endif %}</dd>
+  <dt class="col-sm-4">Số tờ/số trang</dt><dd class="col-sm-8">{{ hs.so_to_trang|default:"–" }} · {{ hs.get_hinh_thuc_display }}{% if hs.so_tap_hien_thi %} · {{ hs.so_tap_hien_thi }}{% endif %}</dd>
+  <dt class="col-sm-4">Phông / số quản lý / hồ sơ số</dt><dd class="col-sm-8">{{ hs.phong.so|default:"–" }} / {{ hs.so_quan_ly|default:"–" }} / {{ hs.ho_so_so|default:"–" }}</dd>
+  <dt class="col-sm-4">Nơi đặt</dt><dd class="col-sm-8">{% include "ho_so/_noi_dat_khoi.html" %}</dd>
+  {% if hs.dot_nop_luu %}<dt class="col-sm-4">Đợt nộp lưu</dt><dd class="col-sm-8"><a href="{% url 'dot_nop_luu_chi_tiet' hs.dot_nop_luu.pk %}">Số {{ hs.dot_nop_luu.pk }}</a></dd>{% endif %}
+  {% if hs.dot_nhap_kho %}<dt class="col-sm-4">Đợt nhập kho</dt><dd class="col-sm-8"><a href="{% url 'nhap_kho_chi_tiet' hs.dot_nhap_kho.pk %}">Số {{ hs.dot_nhap_kho.pk }}</a></dd>{% endif %}
+  {% if hs.ghi_chu %}<dt class="col-sm-4">Ghi chú</dt><dd class="col-sm-8">{{ hs.ghi_chu|linebreaksbr }}</dd>{% endif %}
+</dl>
+{% if muc_luc %}<h2 class="h6" id="muc-luc">Mục lục văn bản ({{ muc_luc|length }} dòng)</h2>
+<div class="table-responsive bg-white rounded mb-3"><table class="table table-sm small mb-0 align-top">
+<thead><tr><th>Số TT</th><th>Số, ký hiệu</th><th>Ngày</th><th>Trích yếu nội dung</th><th>Tác giả</th><th>Tờ số</th><th>Ghi chú</th></tr></thead><tbody>
+{% for v in muc_luc %}<tr id="vb-{{ v.pk }}"{% if v.pk == vb_chon %} class="vb-chon" aria-current="true"{% endif %}><td>{{ v.stt }}</td><td>{{ v.so_ky_hieu }}</td><td class="text-nowrap">{{ v.ngay|date:"d/m/Y" }}</td><td>{{ v.trich_yeu }}</td><td>{{ v.tac_gia }}</td><td>{{ v.to_so }}</td><td>{{ v.ghi_chu }}</td></tr>{% endfor %}
+</tbody></table></div>{% endif %}
+{% if hs.nguon == 'DU_LIEU_CU' %}
+<h2 class="h6">Nguyên văn sổ cũ</h2>
+<dl class="row bg-white p-3 rounded small">
+  <dt class="col-sm-4">Ngày tháng BĐ - KT</dt><dd class="col-sm-8">{{ hs.so_cu_thoi_gian|default:"–" }}</dd>
+  <dt class="col-sm-4">Ngày công việc kết thúc</dt><dd class="col-sm-8">{{ hs.so_cu_ngay_ket_thuc|default:"–" }}</dd>
+  <dt class="col-sm-4">Hộp, giá</dt><dd class="col-sm-8">{{ hs.so_cu_vi_tri|default:"–" }}</dd>
+  <dt class="col-sm-4">Ngày nhập</dt><dd class="col-sm-8">{{ hs.so_cu_ngay_nhap|date:"d/m/Y"|default:"–" }}</dd>
+  <dt class="col-sm-4">Nguồn</dt><dd class="col-sm-8">{{ hs.so_cu_nguon }}</dd>
+</dl>{% endif %}
+{% if doi_noi_dat %}<details class="mb-3"><summary class="small">Đổi nơi đặt (bỏ vào hộp/cặp/bìa khác hoặc để rời trên tầng kệ khác, cùng kho)</summary>
+<form method="post" action="{% url 'ho_so_doi_noi_dat' hs.pk %}" class="row g-2 mt-1 col-md-8">{% csrf_token %}
+<div class="col-12 col-md-5"><input class="form-control form-control-sm" name="noi_den" list="ds-noi-dat" required placeholder="Số hộp/cặp/bìa hoặc mã tầng kệ" aria-label="Nơi đến"></div>
+<div class="col-12 col-md-5"><input class="form-control form-control-sm" name="ly_do" required maxlength="300" placeholder="Lý do" aria-label="Lý do"></div>
+<div class="col-12 col-md-2"><button class="btn btn-sm btn-success w-100">Đổi</button></div>
+<datalist id="ds-noi-dat">{% for b in doi_noi_dat.hop %}<option value="{{ b.ma }}">{{ b.get_loai_display }} · {{ b.vi_tri.ma }}</option>{% endfor %}{% for t in doi_noi_dat.tang %}<option value="{{ t.ma }}">Để rời tại tầng kệ</option>{% endfor %}</datalist>
+</form><p class="small text-muted mt-1 mb-0">Chuyển sang kho khác phải lập đợt điều chuyển. Hồ sơ đang cho mượn, đang điều chuyển hoặc đang kiểm kê thì chưa đổi được.</p></details>{% endif %}
+{% if lich_su %}<h2 class="h6">Lịch sử khai thác</h2><ul class="small">{% for p in lich_su %}<li><a href="{% url 'phieu_chi_tiet' p.pk %}">Phiếu {{ p.pk }}</a> · {{ p.ho_ten }} · {{ p.get_hinh_thuc_display }} · {{ p.get_trang_thai_display }}</li>{% endfor %}</ul>{% endif %}
+{% endblock %}

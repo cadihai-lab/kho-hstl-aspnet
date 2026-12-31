@@ -1,0 +1,125 @@
+# Đóng gói BỘ CÀI một lần bấm cho máy chủ Windows không có Internet, rồi cài thử trọn vẹn trên máy Windows Server sạch của GitHub:
+# cài mới, đăng nhập, sao lưu, cập nhật, phục hồi, nạp dữ liệu của bản cũ. Thử không đạt thì không có gói.
+#   KhoHSTL_CaiDat_<số>.zip      lần đầu: kèm .NET 10 Hosting Bundle và SQL Server 2025 Express
+#   KhoHSTL_CapNhat_<số>.zip     các lần sau: chỉ chương trình
+#   KhoHSTL_LayDuLieuCu_<số>.zip chạy trên máy đang có bản cũ để lấy dữ liệu
+name: Đóng gói và cài thử
+
+on:
+  push:
+    paths: ["cai_dat/**", "src/**", ".gitattributes", ".github/workflows/dong-goi.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  # SQL Server 2025 Express, bản cài ngoại tuyến của Microsoft (kiểm chữ ký số sau khi tải).
+  SQL_URL: "https://download.microsoft.com/download/dea8c210-c44a-4a9d-9d80-0c81578860c5/ENU/SQLEXPR_x64_ENU.exe"
+  GIONG_URL: "https://alphacephei.com/vosk/models/vosk-model-vn-0.4.zip"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  dong-goi:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Phép thử đơn vị (với bảng chữ của Windows như Server 2019, không có ICU)
+        env:
+          DOTNET_SYSTEM_GLOBALIZATION_USENLS: "1"
+        run: dotnet test tests/KhoHstl.Tests -c Release --nologo
+
+      - name: Dựng chương trình
+        run: |
+          $ErrorActionPreference = "Stop"
+          dotnet publish src/KhoHstl.Web -c Release -r win-x64 --self-contained false -p:PublishReadyToRun=true -p:DebugType=none -o goi\ung_dung --nologo
+          if ($LASTEXITCODE) { throw "publish lỗi" }
+          dotnet publish src/KhoHstl.Web -c Release -r win-x64 --self-contained true -p:DebugType=none -o lay\ung_dung --nologo
+          if ($LASTEXITCODE) { throw "publish lỗi" }
+
+      - name: Tải .NET Hosting Bundle, SQL Server, mô hình giọng nói
+        run: |
+          $ErrorActionPreference = "Stop"; $ProgressPreference = "SilentlyContinue"
+          New-Item -ItemType Directory bo_cai | Out-Null
+          $r = (Invoke-RestMethod "https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json").releases | Where-Object { $_.'aspnetcore-runtime' -and $_.'release-version' -match '^10\.0\.\d+$' } | Select-Object -First 1
+          $f = $r.'aspnetcore-runtime'.files | Where-Object { $_.name -like "dotnet-hosting-win.exe" }
+          $ten = "bo_cai\" + ($f.url -split '/')[-1]
+          Invoke-WebRequest $f.url -OutFile $ten
+          if ((Get-FileHash -Algorithm SHA512 $ten).Hash -ne $f.hash) { throw "Sai mã băm Hosting Bundle" }
+          Invoke-WebRequest $env:SQL_URL -OutFile bo_cai\SQLEXPR_x64_ENU.exe
+          foreach ($t in Get-ChildItem bo_cai) {
+            $k = Get-AuthenticodeSignature $t.FullName
+            if ($k.Status -ne "Valid" -or $k.SignerCertificate.Subject -notmatch "O=Microsoft Corporation|O=\.NET") { throw "Chữ ký số không hợp lệ: $($t.Name) $($k.Status) $($k.SignerCertificate.Subject)" }
+            Write-Host "$($t.Name) $([math]::Round($t.Length/1MB)) MB, $($t.VersionInfo.ProductVersion), $($k.SignerCertificate.Subject)"
+          }
+          try {
+            Invoke-WebRequest $env:GIONG_URL -OutFile giong.zip -TimeoutSec 300
+            Expand-Archive giong.zip goi\giong
+            Get-ChildItem goi\giong | ForEach-Object { Write-Host $_.FullName }
+          } catch { Write-Host "::warning::Không tải được mô hình giọng nói: $_. Gói không có nút micro." }
+
+      - name: Gom gói
+        run: |
+          $ErrorActionPreference = "Stop"
+          foreach ($t in "CAI_DAT.bat", "CAI_DAT.ps1", "PHUC_HOI.bat", "PHUC_HOI.ps1", "SAO_LUU.bat", "LAY_DU_LIEU_KIEM_KE.bat", "HUONG_DAN.txt") { Copy-Item cai_dat\$t goi\ }
+          foreach ($t in "LAY_DU_LIEU_CU.bat", "LAY_DU_LIEU_CU.ps1") { Copy-Item cai_dat\$t lay\ }
+          $ngay = (Get-Date).ToUniversalTime().AddHours(7).ToString("dd/MM/yyyy HH:mm")
+          Set-Content -Encoding utf8BOM goi\PHIEN_BAN.txt @("Bản số $env:GITHUB_RUN_NUMBER", "Mã nguồn: $(git rev-parse --short HEAD)", "Đóng gói: $ngay (giờ Việt Nam)")
+          Copy-Item goi\PHIEN_BAN.txt lay\
+          Push-Location goi
+          $dong = Get-ChildItem -File -Recurse | Where-Object Name -ne "SHA256SUMS" | Sort-Object FullName | ForEach-Object { "$((Get-FileHash $_.FullName).Hash.ToLower())  $((Resolve-Path -Relative $_.FullName).Substring(2))" }
+          [IO.File]::WriteAllLines("$PWD\SHA256SUMS", [string[]]$dong)
+          Pop-Location
+          Copy-Item -Recurse goi goi_cai; Copy-Item -Recurse bo_cai goi_cai\
+
+      - name: Giả lập máy sạch
+        run: |
+          # Bỏ .NET của máy GitHub khỏi chỗ bộ cài kiểm tra và bật chế độ không ICU cho mọi tiến trình, như Windows Server 2019.
+          [Environment]::SetEnvironmentVariable("DOTNET_SYSTEM_GLOBALIZATION_USENLS", "1", "Machine")
+          Get-ChildItem "$env:ProgramFiles\dotnet\shared\Microsoft.AspNetCore.App" -Filter "10.*" -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force
+          Get-NetTCPConnection -LocalPort 443 -State Listen -ErrorAction SilentlyContinue
+          Get-WindowsFeature Web-Server, Web-AppInit | Format-Table Name, InstallState
+
+      - name: Thử CÀI MỚI
+        shell: powershell
+        run: |
+          $env:DOTNET_SYSTEM_GLOBALIZATION_USENLS = "1"; Remove-Item Env:DOTNET_ROOT -ErrorAction SilentlyContinue
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File goi_cai\CAI_DAT.ps1 -KhongHoi
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Get-Content -Encoding UTF8 C:\KhoHSTL\KET_QUA_CAI_DAT.txt
+
+      - name: Thử dùng, sao lưu, cập nhật, phục hồi
+        shell: powershell
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File cai_dat\thu\THU_BO_CAI.ps1 -Goi goi -Lay lay
+
+      - name: Chẩn đoán khi lỗi
+        if: failure()
+        shell: powershell
+        run: |
+          Get-WinEvent -FilterHashtable @{ LogName = "Application"; StartTime = (Get-Date).AddMinutes(-40) } -MaxEvents 60 -ErrorAction SilentlyContinue | Where-Object { $_.ProviderName -match "IIS|\.NET|ASP|MSSQL|Application Error" } | Select-Object -First 15 TimeCreated, ProviderName, Message | Format-List
+          Get-ChildItem "C:\Program Files\Microsoft SQL Server\*\Setup Bootstrap\Log\Summary.txt" -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_ | Select-Object -First 60 }
+          Get-Website | Format-Table; "C:\KhoHSTL", "C:\KhoHSTL\ung_dung", "C:\KhoHSTL\du_lieu", "C:\KhoHSTL\sao_luu" | ForEach-Object { & icacls $_ }
+          Get-Content -Encoding UTF8 C:\KhoHSTL\sao_luu\sao_luu.log -ErrorAction SilentlyContinue
+
+      - name: Nén
+        run: |
+          $ErrorActionPreference = "Stop"; $n = $env:GITHUB_RUN_NUMBER
+          New-Item -ItemType Directory phat_hanh | Out-Null
+          Compress-Archive goi_cai\* "phat_hanh\KhoHSTL_CaiDat_$n.zip"
+          Compress-Archive goi\* "phat_hanh\KhoHSTL_CapNhat_$n.zip"
+          Compress-Archive lay\* "phat_hanh\KhoHSTL_LayDuLieuCu_$n.zip"
+          Get-ChildItem phat_hanh | Format-Table Name, Length
+
+      - name: Phát hành
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $n = $env:GITHUB_RUN_NUMBER
+          $thu = @(if ($env:GITHUB_REF -ne "refs/heads/main") { "--prerelease" })
+          gh release create "ban-$n" (Get-ChildItem phat_hanh\*.zip).FullName --title "Bản $n ($((Get-Date).ToUniversalTime().AddHours(7).ToString('dd/MM/yyyy')))" --notes-file cai_dat\HUONG_DAN.txt --target $env:GITHUB_SHA @thu
+          if ($LASTEXITCODE) { throw "Không tạo được bản phát hành" }

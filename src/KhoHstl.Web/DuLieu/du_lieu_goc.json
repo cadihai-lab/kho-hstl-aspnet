@@ -1,0 +1,337 @@
+{
+ "quyen": [
+  [
+   "he_thong.quan_ly_don_vi",
+   "Quản lý danh mục đơn vị",
+   "Hệ thống"
+  ],
+  [
+   "he_thong.quan_ly_nguoi_dung",
+   "Quản lý tài khoản người dùng",
+   "Hệ thống"
+  ],
+  [
+   "he_thong.quan_ly_vai_tro",
+   "Quản lý vai trò và phân công",
+   "Hệ thống"
+  ],
+  [
+   "he_thong.xem_nhat_ky",
+   "Xem và kiểm tra nhật ký hệ thống",
+   "Hệ thống"
+  ],
+  [
+   "danh_muc.xem",
+   "Xem danh mục hồ sơ và thời hạn bảo quản",
+   "Danh mục"
+  ],
+  [
+   "danh_muc.quan_ly",
+   "Nhập, sửa danh mục (bản nháp)",
+   "Danh mục"
+  ],
+  [
+   "danh_muc.ghi_nhan_ban_hanh",
+   "Ghi nhận danh mục đã được Giám đốc ban hành",
+   "Danh mục"
+  ],
+  [
+   "kho.xem",
+   "Xem kho, vị trí, hộp",
+   "Kho"
+  ],
+  [
+   "kho.quan_ly_vi_tri",
+   "Quản lý vị trí kho và sức chứa",
+   "Kho"
+  ],
+  [
+   "kho.quan_ly_hop",
+   "Quản lý hộp/cặp, di chuyển, in nhãn",
+   "Kho"
+  ],
+  [
+   "ho_so.xem_don_vi",
+   "Xem hồ sơ của đơn vị trong phạm vi phân công",
+   "Hồ sơ"
+  ],
+  [
+   "ho_so.xem_tat_ca",
+   "Xem hồ sơ toàn chi nhánh",
+   "Hồ sơ"
+  ],
+  [
+   "ho_so.lap_nop_luu",
+   "Lập danh sách và gửi đợt nộp lưu (M04, M05)",
+   "Hồ sơ"
+  ],
+  [
+   "ho_so.tiep_nhan",
+   "Tiếp nhận nộp lưu, đánh số, bàn giao nhập kho",
+   "Hồ sơ"
+  ],
+  [
+   "ho_so.nhap_du_lieu_cu",
+   "Nhập sổ quản lý hồ sơ cũ",
+   "Hồ sơ"
+  ],
+  [
+   "kho.nhap_kho",
+   "Xác nhận nhập kho, xếp hộp",
+   "Kho"
+  ],
+  [
+   "khai_thac.lap_phieu_thay",
+   "Lập phiếu thay người khác, kể cả người ngoài Agribank",
+   "Khai thác"
+  ],
+  [
+   "khai_thac.giao_nhan",
+   "Kiểm tra phiếu, giao, nhận lại tài liệu, lập M14, M15",
+   "Khai thác"
+  ],
+  [
+   "khai_thac.phe_duyet",
+   "Duyệt phiếu yêu cầu sử dụng tài liệu",
+   "Khai thác"
+  ],
+  [
+   "khai_thac.xem_tat_ca",
+   "Xem mọi phiếu và sổ theo dõi sử dụng tài liệu (M12)",
+   "Khai thác"
+  ],
+  [
+   "xet_huy.lap",
+   "Lập danh mục M16, thuyết minh M17; ghi Hội đồng, biên bản họp, thẩm định, quyết định hủy",
+   "Xét hủy"
+  ],
+  [
+   "xet_huy.thuc_hien",
+   "Ghi bàn giao tài liệu để hủy (M20) và biên bản hủy (M21)",
+   "Xét hủy"
+  ],
+  [
+   "xet_huy.xem",
+   "Xem danh sách hồ sơ hết hạn và hồ sơ xét hủy",
+   "Xét hủy"
+  ],
+  [
+   "kiem_ke.thuc_hien",
+   "Lập đợt kiểm kê, ghi kết quả kiểm từng hộp, kết thúc đợt",
+   "Kiểm kê"
+  ],
+  [
+   "kiem_ke.xem",
+   "Xem kết quả và biên bản kiểm kê",
+   "Kiểm kê"
+  ],
+  [
+   "dieu_chuyen.lap",
+   "Lập đợt điều chuyển hồ sơ sang đơn vị khác",
+   "Điều chuyển"
+  ],
+  [
+   "dieu_chuyen.xac_nhan",
+   "Xác nhận điều chuyển hồ sơ",
+   "Điều chuyển"
+  ],
+  [
+   "bao_cao.xem",
+   "Xem báo cáo thống kê, xuất Excel",
+   "Báo cáo"
+  ],
+  [
+   "kho.duyet_ra_vao",
+   "Duyệt đăng ký ra vào kho (M09)",
+   "Kho"
+  ],
+  [
+   "ho_so.kiem_soat_nop_luu",
+   "Kiểm soát hồ sơ nộp lưu đã nhập",
+   "Hồ sơ"
+  ],
+  [
+   "ho_so.duyet_nop_luu",
+   "Phê duyệt hồ sơ nộp lưu (trước khi nhập kho)",
+   "Hồ sơ"
+  ],
+  [
+   "ho_so.de_xuat_xoa",
+   "Đề xuất xóa hồ sơ đã duyệt hoặc đã vào kho",
+   "Hồ sơ"
+  ],
+  [
+   "ho_so.duyet_xoa",
+   "Duyệt đề xuất xóa hồ sơ",
+   "Hồ sơ"
+  ],
+  [
+   "he_thong.xoa_tat_ca",
+   "Xóa mọi dữ liệu, kể cả đã được phê duyệt",
+   "Hệ thống"
+  ],
+  [
+   "danh_muc.tu_ghi_nhan",
+   "Tự ghi nhận ban hành danh mục do chính mình nhập",
+   "Danh mục"
+  ]
+ ],
+ "vai_tro": [
+  {
+   "ma": "CAN_BO_LAP_HO_SO",
+   "ten": "Cán bộ lập hồ sơ",
+   "mo_ta": "Mở, cập nhật, kết thúc hồ sơ; lập mục lục nộp lưu.",
+   "nguon": "QT 2719 Đ5, Đ6",
+   "quyen": [
+    "danh_muc.xem",
+    "ho_so.lap_nop_luu",
+    "ho_so.xem_don_vi"
+   ]
+  },
+  {
+   "ma": "LANH_DAO_DON_VI",
+   "ten": "Lãnh đạo đơn vị, bộ phận",
+   "mo_ta": "Kiểm tra, ký mục lục văn bản, duyệt giao nộp.",
+   "nguon": "QT 2719 Đ5",
+   "quyen": [
+    "danh_muc.xem",
+    "ho_so.lap_nop_luu",
+    "ho_so.xem_don_vi"
+   ]
+  },
+  {
+   "ma": "CAN_BO_LUU_TRU",
+   "ten": "Cán bộ lưu trữ hiện hành",
+   "mo_ta": "Tiếp nhận nộp lưu, bàn giao nhập kho, lập danh mục hủy.",
+   "nguon": "QT 2719 Đ6, Đ11, Đ13",
+   "quyen": [
+    "bao_cao.xem",
+    "danh_muc.quan_ly",
+    "danh_muc.xem",
+    "dieu_chuyen.lap",
+    "ho_so.de_xuat_xoa",
+    "ho_so.kiem_soat_nop_luu",
+    "ho_so.nhap_du_lieu_cu",
+    "ho_so.tiep_nhan",
+    "ho_so.xem_tat_ca",
+    "khai_thac.lap_phieu_thay",
+    "khai_thac.xem_tat_ca",
+    "kho.quan_ly_hop",
+    "kho.xem",
+    "kiem_ke.thuc_hien",
+    "kiem_ke.xem",
+    "xet_huy.lap",
+    "xet_huy.thuc_hien",
+    "xet_huy.xem"
+   ]
+  },
+  {
+   "ma": "QUAN_LY_KHO",
+   "ten": "Người quản lý kho",
+   "mo_ta": "Nhập kho, xếp giá, giao trả tài liệu, sổ ra vào kho, sổ chìa khóa.",
+   "nguon": "QT 2719 Đ8–Đ12",
+   "quyen": [
+    "bao_cao.xem",
+    "danh_muc.xem",
+    "ho_so.xem_tat_ca",
+    "khai_thac.giao_nhan",
+    "khai_thac.lap_phieu_thay",
+    "khai_thac.xem_tat_ca",
+    "kho.nhap_kho",
+    "kho.quan_ly_hop",
+    "kho.quan_ly_vi_tri",
+    "kho.xem",
+    "kiem_ke.thuc_hien",
+    "kiem_ke.xem",
+    "xet_huy.thuc_hien",
+    "xet_huy.xem"
+   ]
+  },
+  {
+   "ma": "LANH_DAO_LUU_TRU",
+   "ten": "Lãnh đạo đơn vị lưu trữ hiện hành",
+   "mo_ta": "Duyệt phiếu khai thác, ra vào kho, xử lý hư hỏng mất mát.",
+   "nguon": "QT 2719 Đ10, Đ12",
+   "quyen": [
+    "bao_cao.xem",
+    "danh_muc.ghi_nhan_ban_hanh",
+    "danh_muc.xem",
+    "dieu_chuyen.xac_nhan",
+    "he_thong.xem_nhat_ky",
+    "ho_so.duyet_nop_luu",
+    "ho_so.duyet_xoa",
+    "ho_so.tiep_nhan",
+    "ho_so.xem_tat_ca",
+    "khai_thac.phe_duyet",
+    "khai_thac.xem_tat_ca",
+    "kho.duyet_ra_vao",
+    "kho.xem",
+    "kiem_ke.xem",
+    "xet_huy.xem"
+   ]
+  },
+  {
+   "ma": "NGUOI_CO_THAM_QUYEN",
+   "ten": "Người có thẩm quyền",
+   "mo_ta": "Giám đốc chi nhánh hoặc người được ủy quyền.",
+   "nguon": "QĐ 424 Đ2.22; QT 2719 Đ3.13",
+   "quyen": [
+    "danh_muc.ghi_nhan_ban_hanh",
+    "danh_muc.xem",
+    "kho.xem"
+   ]
+  },
+  {
+   "ma": "NGUOI_SU_DUNG",
+   "ten": "Người sử dụng tài liệu",
+   "mo_ta": "Đăng ký khai thác, nhận và trả tài liệu.",
+   "nguon": "QT 2719 Đ12; QĐ 424 Đ14",
+   "quyen": []
+  },
+  {
+   "ma": "HOI_DONG_XET_HUY",
+   "ten": "Thành viên Hội đồng xét hủy",
+   "mo_ta": "Xem danh mục đề nghị hủy, cho ý kiến, ký biên bản.",
+   "nguon": "QĐ 424 Đ17",
+   "quyen": []
+  },
+  {
+   "ma": "QUAN_TRI_HE_THONG",
+   "ten": "Quản trị hệ thống",
+   "mo_ta": "Quản lý tài khoản, vai trò, đơn vị; xem nhật ký hệ thống. Xem được các trang nghiệp vụ, không lập, không duyệt; lập và tự ghi nhận được bản sửa đổi danh mục hồ sơ. Xóa được mọi dữ liệu trong phạm vi được giao, kể cả đã phê duyệt (phải ghi lý do, lưu nhật ký).",
+   "nguon": "Chi nhánh xác nhận 02/12/2026",
+   "quyen": [
+    "danh_muc.ghi_nhan_ban_hanh",
+    "danh_muc.quan_ly",
+    "danh_muc.tu_ghi_nhan",
+    "danh_muc.xem",
+    "he_thong.quan_ly_don_vi",
+    "he_thong.quan_ly_nguoi_dung",
+    "he_thong.quan_ly_vai_tro",
+    "he_thong.xem_nhat_ky",
+    "he_thong.xoa_tat_ca",
+    "ho_so.xem_tat_ca",
+    "khai_thac.xem_tat_ca",
+    "kho.xem",
+    "kiem_ke.xem",
+    "xet_huy.xem"
+   ]
+  },
+  {
+   "ma": "KIEM_TRA_KIEM_SOAT",
+   "ten": "Kiểm tra, kiểm soát (chỉ xem)",
+   "mo_ta": "Xem hồ sơ, báo cáo, nhật ký phục vụ kiểm tra chuyên đề.",
+   "nguon": "Suy luận",
+   "quyen": [
+    "bao_cao.xem",
+    "danh_muc.xem",
+    "he_thong.xem_nhat_ky",
+    "ho_so.xem_tat_ca",
+    "khai_thac.xem_tat_ca",
+    "kho.xem",
+    "kiem_ke.xem",
+    "xet_huy.xem"
+   ]
+  }
+ ]
+}
